@@ -27,7 +27,7 @@
 
           nativeBuildInputs = [ pkgs.installShellFiles ];
 
-          vendorHash = "sha256-zaYsh02l5SVxRbROfM3N2dgIzKcJYc23KFIYeBF+VvU=";
+          vendorHash = "sha256-1XJH1YvpviRRTipNbXcpfkDl7Fbc8bR01z3IuWg2RxU=";
 
           ldflags = [
             "-s"
