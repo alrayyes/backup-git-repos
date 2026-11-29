@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.15.8](https://github.com/alrayyes/backup-git-repos/compare/v1.15.7...v1.15.8) (2026-11-29)
+
+
+### Bug Fixes
+
+* **deps:** bump OpenTelemetry to 1.47.0 for GHSA-q7gw-24fr-5p69 ([#350](https://github.com/alrayyes/backup-git-repos/issues/350)) ([4fc387e](https://github.com/alrayyes/backup-git-repos/commit/4fc387e7e329e8739d2bc6d42f3cb454a36612e3)), closes [#349](https://github.com/alrayyes/backup-git-repos/issues/349)
+
 ## [1.15.7](https://github.com/alrayyes/backup-git-repos/compare/v1.15.6...v1.15.7) (2026-11-21)
 
 
