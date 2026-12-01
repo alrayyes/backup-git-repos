@@ -175,6 +175,10 @@ unless the change touches `flake.nix`, `flake.lock`, `go.mod` or `go.sum`.
 `go.mod` and `go.sum` matter because the flake pins `vendorHash`; on a
 Dependabot Go bump `nix-vendorhash.yml` updates it for you.
 
+`govulncheck`, `bun audit` and `Nix flake check` wait for a `changes` job, and
+GitHub counts a skipped required check as a success. So when `changes` doesn't
+succeed, they run and fail.
+
 The hooks and the GitHub Actions workflows run the same commands on purpose.
 The hook catches a problem early; CI is the gate you can't skip.
 

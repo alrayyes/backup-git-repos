@@ -33,7 +33,9 @@ jobs:
 
   # Works out whether a pull request touched what an audit reads. A skipped job reports
   # success, so branch protection can still require it; a `paths:` filter on the workflow
-  # would leave it pending forever. A push to main always audits.
+  # would leave it pending forever. A push to main always audits. That cuts both ways: a job
+  # that needs this one also runs, and fails, when this one doesn't succeed, or the skip
+  # would let a broken run merge.
   changes:
     name: changes
     runs-on: ubuntu-latest
@@ -64,10 +66,15 @@ jobs:
   govulncheck:
     name: govulncheck
     needs: changes
-    if: needs.changes.outputs.go == 'true'
+    if: always() && (needs.changes.result != 'success' || needs.changes.outputs.go == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: changes didn't succeed
+        if: needs.changes.result != 'success'
+        run: |
+          echo "::error::the changes job didn't succeed, so nothing says this job isn't needed"
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up Go
@@ -83,10 +90,15 @@ jobs:
   bun-audit:
     name: bun audit
     needs: changes
-    if: needs.changes.outputs.bun == 'true'
+    if: always() && (needs.changes.result != 'success' || needs.changes.outputs.bun == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: changes didn't succeed
+        if: needs.changes.result != 'success'
+        run: |
+          echo "::error::the changes job didn't succeed, so nothing says this job isn't needed"
+          exit 1
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup Bun
