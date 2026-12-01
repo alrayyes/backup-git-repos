@@ -22,7 +22,7 @@ working tree). Nothing about #102's `t.Parallel()` audit introduced them.
 
 - **Apply the tool's own suggested fix, not a hand-rolled equivalent.**
   `CutSuffix` and the `nlreturn` blank line are both mechanical rewrites
-  with one obviously correct form; no alternative worth weighing.
+  with one correct form; no alternative worth weighing.
 
 ## Risks / trade-offs
 

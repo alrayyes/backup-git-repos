@@ -1,7 +1,6 @@
-# `bun install` runs @vvago/vale's postinstall, which downloads the vale
-# binary from GitHub releases with no auth and no retry. GitHub intermittently
-# answers that with a 403, which turns an unrelated job red until someone
-# re-runs it (#315). Retry the install a few times before giving up.
+# A dependency's postinstall can fetch from the network, and a transient
+# failure there turns an unrelated job red until someone re-runs it (#315).
+# Retry the install a few times before giving up.
 name: Install bun dependencies
 description: bun install --frozen-lockfile, retried on transient download failures
 inputs:

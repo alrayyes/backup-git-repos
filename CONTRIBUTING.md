@@ -23,9 +23,11 @@ Running the tool needs Go and `git` on `PATH`. Working on it needs:
   all run through the pinned images `rules/go.md`/`rules/go-lint.md`
   specify, so the toolchain version a hook runs with is never a question
   this machine's package manager gets a vote on.
-- **[Vale](https://vale.sh)**, installed by `bun install`. Run
-  `./node_modules/@vvago/vale/bin/vale.cjs sync` once to fetch the style
-  packages; without them the hooks fail rather than skip.
+- **[Vale](https://vale.sh)** needs nothing installed beyond Docker:
+  `scripts/vale.sh` runs it from a
+  [container image](https://github.com/alrayyes/vale) that carries the Google and
+  proselint packages. `.github/vale/Dockerfile` is the one place the image is
+  pinned, and Dependabot bumps it there.
 - **[govulncheck](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck)**,
   to check dependencies for known vulnerabilities before pushing one.
 
@@ -181,10 +183,9 @@ The hook catches a problem early; CI is the gate you can't skip.
 ## Prose
 
 [Vale](https://vale.sh) checks style: house voice, weasel words, corporate
-speak. It uses the Google and proselint packages, which `vale sync` downloads
-rather than the repo committing them, so install Vale and run `vale sync`
-once before `bun run lint:prose` works. The commit hook lints staged Markdown and
-fails if the packages are missing; `pre-push` syncs them itself. CI runs it and only warns,
+speak. `scripts/vale.sh` runs it from an image that carries the Google and
+proselint packages, so nothing downloads Vale or its styles. The commit hook
+lints staged Markdown, `pre-push` the whole tree. CI runs it and only warns,
 because a merge blocked by an opinion teaches people to reach for
 `--no-verify`.
 

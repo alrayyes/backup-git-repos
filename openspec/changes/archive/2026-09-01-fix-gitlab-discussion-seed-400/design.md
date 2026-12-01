@@ -1,7 +1,7 @@
 ## Context
 
 See proposal.md. Confirmed via the nightly lane's own log: every
-container-booting test that reaches `fixture.seed` fails at the exact same
+container-booting test that reaches `fixture.seed` fails at the same
 call, deterministically (not intermittently), each time with `"400" is not
 less than "300"` on `POST
 /api/v4/projects/team%2Factive-repo/merge_requests/1/discussions`.

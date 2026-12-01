@@ -2,8 +2,6 @@
 .github/
 .claude/
 node_modules/
-styles/Google/
-styles/proselint/
 **/testdata/
 *_test.go
 

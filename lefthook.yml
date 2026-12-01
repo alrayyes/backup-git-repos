@@ -59,14 +59,11 @@ pre-commit:
 
     # Style and clarity. Vale has no fixer -- rewriting someone's sentence is not
     # a hook's business -- so this reports and fails. Staged files only.
-    #
-    # The style packages are downloaded rather than committed. A commit hook
-    # does no network fetch, so with them missing Vale fails loudly; run
-    # `bun run vale.cjs sync` once. The pre-push and CI paths sync explicitly.
+    # Vale runs from its pinned image, so it needs Docker.
     - name: vale
       glob: "*.md"
       exclude: "{styles,node_modules,.claude}/**"
-      run: ./node_modules/@vvago/vale/bin/vale.cjs {staged_files}
+      run: ./scripts/vale.sh {staged_files}
 
     # hadolint, goreleaser check and the Docker build take no file list or
     # build the tree, so they run in pre-push and CI only.
@@ -119,13 +116,8 @@ pre-push:
     - name: markdownlint
       run: ./node_modules/.bin/markdownlint-cli2
 
-    # Sync is explicit and loud: a failed download fails the push.
     - name: vale
-      run: |
-        if [ ! -d styles/proselint ]; then
-          ./node_modules/@vvago/vale/bin/vale.cjs sync
-        fi
-        ./node_modules/@vvago/vale/bin/vale.cjs --glob='!{styles,node_modules,.claude}/**' .
+      run: ./scripts/vale.sh --glob='!{styles,node_modules,.claude}/**' .
 
     - name: hadolint
       run: bun run lint:dockerfile
