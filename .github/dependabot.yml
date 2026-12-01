@@ -59,3 +59,25 @@ updates:
       prefix: "chore"
       prefix-development: "chore"
       include: "scope"
+
+  # The stub Dockerfile that pins Vale for scripts/vale.sh. ci: because it
+  # changes the pipeline, not what ships.
+  - package-ecosystem: "docker"
+    directory: "/.github/vale"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Amsterdam"
+    commit-message:
+      prefix: "ci"
+      include: "scope"
+    # A group, even of one, keeps a bump on Dependabot's lowercase group-title
+    # template, which commitlint accepts.
+    groups:
+      vale:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+      vale-major:
+        patterns: ["*"]
+        update-types: ["major"]
