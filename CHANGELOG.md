@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.15.9](https://github.com/alrayyes/backup-git-repos/compare/v1.15.8...v1.15.9) (2026-12-02)
+
+
+### Bug Fixes
+
+* **lint:** point biome.json at the pinned Biome's schema ([#364](https://github.com/alrayyes/backup-git-repos/issues/364)) ([5cd6f52](https://github.com/alrayyes/backup-git-repos/commit/5cd6f529ad16113de00b864345f01b912aa4e9cb)), closes [#363](https://github.com/alrayyes/backup-git-repos/issues/363)
+
 ## [1.15.8](https://github.com/alrayyes/backup-git-repos/compare/v1.15.7...v1.15.8) (2026-11-29)
 
 
