@@ -35,6 +35,19 @@ sudo rpm -i backup-git-repos_*_linux_amd64.rpm
 Neither is hosted in an apt/yum repository. It's a package to download
 and install once, nothing more to add.
 
+## Windows
+
+Native Windows isn't supported
+([#362](https://github.com/alrayyes/backup-git-repos/issues/362)). Use
+[WSL](https://learn.microsoft.com/windows/wsl/install) instead: inside your
+Linux distribution, install it the way that distribution's section above
+says (the `.deb` for Ubuntu and Debian, for example), or download the
+`linux_amd64`/`linux_arm64` archive from the [latest
+release](https://github.com/alrayyes/backup-git-repos/releases/latest). Back
+up to a path inside the WSL filesystem, such as `~/backups`, rather than
+`/mnt/c`, which is slow and doesn't keep Unix file
+permissions.
+
 ## Docker
 
 A natural fit for a scheduled job -- `git` and all, no language runtime to
