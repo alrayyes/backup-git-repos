@@ -148,7 +148,7 @@ jobs:
       - name: Run markdownlint
         run: bun run lint:md
 
-  biome:
+  biome-yaml:
     name: Biome (YAML)
     runs-on: ubuntu-latest
     timeout-minutes: 5

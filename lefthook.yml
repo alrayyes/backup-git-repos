@@ -108,10 +108,10 @@ pre-push:
     # fails, leaving the files alone. Split the same way CI splits it, so a red
     # job says which of the two went out of shape.
     - name: biome-format
-      run: ./node_modules/.bin/biome format '**/*.md'
+      run: ./node_modules/.bin/biome format .
 
     - name: biome-format-yaml
-      run: ./node_modules/.bin/biome format '**/*.{yml,yaml}'
+      run: ./node_modules/.bin/biome format .
 
     - name: markdownlint
       run: ./node_modules/.bin/markdownlint-cli2

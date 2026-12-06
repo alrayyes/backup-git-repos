@@ -6,7 +6,7 @@
   "scripts": {
     "build:docker": "./scripts/docker-build-check.sh",
     "format:md": "biome format .",
-    "format:md:fix": "biome format --write",
+    "format:md:fix": "biome format --write .",
     "go": "./scripts/docker-go.sh",
     "golangci-lint": "./scripts/docker-golangci-lint.sh",
     "goreleaser": "./scripts/docker-goreleaser.sh",
@@ -20,7 +20,7 @@
     "lint:package-json:fix": "sort-package-json package.json",
     "lint:prose": "./scripts/vale.sh --glob='!{node_modules/**,styles/**,.claude/**,CHANGELOG.md}' .",
     "lint:yaml": "biome format .",
-    "lint:yaml:fix": "biome format --write",
+    "lint:yaml:fix": "biome format --write .",
     "prepare": "lefthook install"
   },
   "overrides": {
