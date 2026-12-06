@@ -129,11 +129,16 @@ jobs:
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
         with:
+          # Named per attempt: a rerun keeps the earlier attempt's artifact, and
+          # deploy-pages fails when two share a name.
+          name: github-pages-${{ github.run_attempt }}
           path: site
 
       - name: Deploy to Pages
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        with:
+          artifact_name: github-pages-${{ github.run_attempt }}
 
       # The deploy succeeds whether or not the URL serves the files, so fetch
       # the real ones. The retries cover the CDN catching up.
