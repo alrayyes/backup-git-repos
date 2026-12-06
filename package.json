@@ -5,8 +5,8 @@
   "description": "Tooling config for backup-git-repos; the tool itself is Go",
   "scripts": {
     "build:docker": "./scripts/docker-build-check.sh",
-    "format:md": "prettier --check '**/*.md'",
-    "format:md:fix": "prettier --write '**/*.md'",
+    "format:md": "biome format .",
+    "format:md:fix": "biome format --write .",
     "go": "./scripts/docker-go.sh",
     "golangci-lint": "./scripts/docker-golangci-lint.sh",
     "goreleaser": "./scripts/docker-goreleaser.sh",
@@ -19,8 +19,8 @@
     "lint:package-json": "sort-package-json --check package.json",
     "lint:package-json:fix": "sort-package-json package.json",
     "lint:prose": "./scripts/vale.sh --glob='!{node_modules/**,styles/**,.claude/**,CHANGELOG.md}' .",
-    "lint:yaml": "prettier --check '**/*.{yml,yaml}'",
-    "lint:yaml:fix": "prettier --write '**/*.{yml,yaml}'",
+    "lint:yaml": "biome format .",
+    "lint:yaml:fix": "biome format --write .",
     "prepare": "lefthook install"
   },
   "overrides": {
@@ -34,7 +34,6 @@
     "@commitlint/config-conventional": "21.3.0",
     "lefthook": "2.2.4",
     "markdownlint-cli2": "0.24.2",
-    "prettier": "3.10.1",
     "sort-package-json": "4.1.0"
   },
   "trustedDependencies": [

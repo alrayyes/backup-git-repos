@@ -13,7 +13,7 @@ Running the tool needs Go and `git` on `PATH`. Working on it needs:
 
 - **Go 1.26** or newer, to build and run the tool directly on this machine.
 - **[bun](https://bun.sh)** for the Node-shaped tooling: commitlint, Biome,
-  Prettier, markdownlint-cli2 and lefthook. Not npm. The lockfile is
+  Biome, markdownlint-cli2 and lefthook. Not npm. The lockfile is
   `bun.lock`.
 - **Docker**, for every Go-related hook (`go-mod-fmt`, `go-mod-tidy`,
   `go-test`, `golangci-lint-fmt`/`golangci-lint`), the integration test
@@ -117,7 +117,7 @@ manage git hooks, pinned in `package.json` like every other tool here, so `bun
 install` puts them in place and everyone gets the same version:
 
 - **pre-commit**: fixes staged files in place — `golangci-lint fmt` on Go,
-  `prettier --write` then `markdownlint-cli2 --fix` on Markdown, `prettier
+  `biome format --write` then `markdownlint-cli2 --fix` on Markdown, `biome
 --write` on YAML, `biome check --write` on JSON, and Vale on Markdown
   (check only). Every job gets only the staged files, so a half-finished file
   elsewhere in the tree can't fail a commit. Nothing builds or fetches here:
@@ -126,7 +126,7 @@ install` puts them in place and everyone gets the same version:
   integration suites below.
 - **commit-msg**: validates commit messages with
   [commitlint](https://commitlint.js.org/) against [Conventional
-  Commits](https://www.conventionalcommits.org/).
+Commits](https://www.conventionalcommits.org/).
 - **pre-push**: runs `golangci-lint run`, hadolint, `goreleaser check`, the Docker
   build, `go test -race ./...`,
   `go mod tidy -diff`, `go mod edit -fmt` (all through the pinned Docker

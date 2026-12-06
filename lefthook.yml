@@ -28,9 +28,9 @@ pre-commit:
       stage_fixed: true
 
     # Layout, then structure, in that order and never the other way round.
-    # Prettier decides how the Markdown is laid out -- it is the only tool here
-    # that formats a table -- and markdownlint then judges what Prettier
-    # produced. Reversed, markdownlint would fix something Prettier is about to
+    # Biome decides how the Markdown is laid out -- it is the only tool here
+    # that formats a table -- and markdownlint then judges what Biome
+    # produced. Reversed, markdownlint would fix something Biome is about to
     # overwrite. `piped` is what guarantees the order; the jobs would otherwise
     # run in parallel with the rest.
     - name: markdown
@@ -38,8 +38,8 @@ pre-commit:
       group:
         piped: true
         jobs:
-          - name: prettier
-            run: ./node_modules/.bin/prettier --write {staged_files}
+          - name: biome-format
+            run: ./node_modules/.bin/biome format --write {staged_files}
             stage_fixed: true
 
           # --no-globs: the config's own `globs` are otherwise added to the
@@ -48,13 +48,12 @@ pre-commit:
             run: ./node_modules/.bin/markdownlint-cli2 --no-globs --fix {staged_files}
             stage_fixed: true
 
-    # The YAML is Prettier's too -- Biome does not format it and nothing else
-    # here does, so without this it drifts with whoever edited it last. Its own
+    # The YAML is Biome's too. Nothing else here formats it, so without this it drifts with whoever edited it last. Its own
     # job rather than a wider glob on the one above: markdownlint has no
     # business in a pipeline that ends at a .yml file.
-    - name: prettier-yaml
+    - name: biome-format-yaml
       glob: "*.{yml,yaml}"
-      run: ./node_modules/.bin/prettier --write {staged_files}
+      run: ./node_modules/.bin/biome format --write {staged_files}
       stage_fixed: true
 
     # Style and clarity. Vale has no fixer -- rewriting someone's sentence is not
@@ -68,7 +67,7 @@ pre-commit:
     # hadolint, goreleaser check and the Docker build take no file list or
     # build the tree, so they run in pre-push and CI only.
 
-    # Keeps package.json itself canonical the way Prettier does for
+    # Keeps package.json itself canonical the way Biome does for
     # everything else -- see rules/javascript.md.
     - name: sort-package-json
       glob: "package.json"
@@ -107,11 +106,11 @@ pre-push:
     # `--check` rather than `--write`: it reports what is misformatted and
     # fails, leaving the files alone. Split the same way CI splits it, so a red
     # job says which of the two went out of shape.
-    - name: prettier
-      run: ./node_modules/.bin/prettier --check '**/*.md'
+    - name: biome-format
+      run: ./node_modules/.bin/biome format .
 
-    - name: prettier-yaml
-      run: ./node_modules/.bin/prettier --check '**/*.{yml,yaml}'
+    - name: biome-format-yaml
+      run: ./node_modules/.bin/biome format .
 
     - name: markdownlint
       run: ./node_modules/.bin/markdownlint-cli2

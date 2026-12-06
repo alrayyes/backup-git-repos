@@ -63,14 +63,14 @@ gitlab' -race` run hung and hit its 10-minute default timeout with
 ## Risks / trade-offs
 
 - [Newly parallel tests exposed a latent data race that serial execution
-  was masking] → run `go test -race ./...` and
+was masking] → run `go test -race ./...` and
   `go test -tags=integration -race ./...` after the change, not just
   `go vet`; fix or leave serial (with a comment) whatever `-race` flags.
 - [A test misclassified as independent shares package-level mutable state
-  through a global or a fixture directory] → read the full file, not just
+through a global or a fixture directory] → read the full file, not just
   its test function signature, before adding `t.Parallel()` — the shared
   GitLab CE / Forgejo container tests are the likeliest place for this.
 - [Reviewer can't tell "left serial because it's fine to" from "left serial
-  because nobody got to it"] → the comment-at-call-site requirement from the
+because nobody got to it"] → the comment-at-call-site requirement from the
   proposal covers this; a file changed with no `t.Parallel()` and no
   comment is a signal the pass was incomplete.
