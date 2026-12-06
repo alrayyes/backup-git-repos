@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.15.10](https://github.com/alrayyes/backup-git-repos/compare/v1.15.9...v1.15.10) (2026-12-06)
+
+
+### Bug Fixes
+
+* **ci:** name the Pages artifact per attempt so a re-run can deploy ([#374](https://github.com/alrayyes/backup-git-repos/issues/374)) ([36515d0](https://github.com/alrayyes/backup-git-repos/commit/36515d05bb9d6304f2745ff4a0347c054fc2531a))
+
 ## [1.15.9](https://github.com/alrayyes/backup-git-repos/compare/v1.15.8...v1.15.9) (2026-12-02)
 
 
