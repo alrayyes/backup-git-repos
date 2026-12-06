@@ -140,7 +140,7 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/bun-install
 
-      # Prettier owns the layout, so it is checked first: if it fails there is
+      # Biome owns the layout, so it is checked first: if it fails there is
       # no point asking markdownlint about a file that is about to be rewritten.
       - name: Check Markdown formatting
         run: bun run format:md
@@ -148,8 +148,8 @@ jobs:
       - name: Run markdownlint
         run: bun run lint:md
 
-  prettier:
-    name: Prettier (YAML)
+  biome:
+    name: Biome (YAML)
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -163,7 +163,7 @@ jobs:
       - name: Install dependencies
         uses: ./.github/actions/bun-install
 
-      - name: Run prettier on YAML
+      - name: Run biome on YAML
         run: bun run lint:yaml
 
   biome:

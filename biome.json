@@ -2,12 +2,16 @@
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "files": {
     "includes": [
+      "**/*.yaml",
+      "**/*.yml",
+      "**/*.md",
       "**/*.json",
       "**/*.jsonc",
       "!bun.lock",
       "!node_modules",
       "!.claude",
-      "!**/testdata"
+      "!**/testdata",
+      "!CHANGELOG.md"
     ]
   },
   "formatter": {
@@ -23,6 +27,22 @@
     "formatter": {
       "enabled": true,
       "trailingCommas": "none"
+    }
+  },
+  "markdown": {
+    "parser": {
+      "frontmatter": true
+    },
+    "formatter": {
+      "enabled": true
+    },
+    "linter": {
+      "enabled": false
+    }
+  },
+  "yaml": {
+    "formatter": {
+      "enabled": true
     }
   }
 }
