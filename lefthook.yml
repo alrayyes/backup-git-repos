@@ -48,8 +48,7 @@ pre-commit:
             run: ./node_modules/.bin/markdownlint-cli2 --no-globs --fix {staged_files}
             stage_fixed: true
 
-    # The YAML is Biome's too -- Biome does not format it and nothing else
-    # here does, so without this it drifts with whoever edited it last. Its own
+    # The YAML is Biome's too. Nothing else here formats it, so without this it drifts with whoever edited it last. Its own
     # job rather than a wider glob on the one above: markdownlint has no
     # business in a pipeline that ends at a .yml file.
     - name: biome-format-yaml
