@@ -47,6 +47,12 @@
             homepage = "https://github.com/alrayyes/backup-git-repos";
             license = licenses.gpl3Only;
             mainProgram = "backup-git-repos";
+            maintainers = [
+              {
+                name = "Ryan Kes";
+                email = "alias+nix@ryankes.eu";
+              }
+            ];
           };
         };
 
