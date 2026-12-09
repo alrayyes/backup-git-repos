@@ -76,7 +76,7 @@ aurs:
       Backs up every repository on a self-hosted GitLab or Forgejo instance,
       or a GitHub.com account, to a local, restorable copy.
     maintainers:
-      - "Ryan Kes <ryan@andthensome.nl>"
+      - "Ryan Kes <alias+aur@ryankes.eu>"
     license: "GPL3"
     private_key: "{{ .Env.AUR_KEY }}"
     git_url: "ssh://aur@aur.archlinux.org/backup-git-repos-bin.git"
