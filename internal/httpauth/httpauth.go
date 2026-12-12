@@ -1,5 +1,5 @@
-// Package httpauth builds Authorization header values the forge clients
-// under internal/ share, so the encoding lives in one place rather than a
+// Package httpauth holds the authentication the forge clients
+// under internal/ share, so it lives in one place rather than a
 // copy per adapter.
 package httpauth
 

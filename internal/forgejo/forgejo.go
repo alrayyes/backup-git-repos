@@ -129,9 +129,8 @@ func (c *Client) fetchSearchPage(ctx context.Context, page int, state backup.Sta
 	if err != nil {
 		return searchResponse{}, fmt.Errorf("list forgejo repos: %w", err)
 	}
-	req.Header.Set("Authorization", "token "+c.Token)
 
-	resp, err := c.httpClient().Do(req)
+	resp, err := httpauth.DoSameOrigin(c.httpClient(), req, c.BaseURL, "Authorization", "token "+c.Token)
 	if err != nil {
 		return searchResponse{}, fmt.Errorf("list forgejo repos: %w", err)
 	}
@@ -179,9 +178,8 @@ func (c *Client) getJSON(ctx context.Context, u *url.URL, out any) error {
 	if err != nil {
 		return fmt.Errorf("build request for %s: %w", u, err)
 	}
-	req.Header.Set("Authorization", "token "+c.Token)
 
-	resp, err := c.httpClient().Do(req)
+	resp, err := httpauth.DoSameOrigin(c.httpClient(), req, c.BaseURL, "Authorization", "token "+c.Token)
 	if err != nil {
 		return fmt.Errorf("get %s: %w", u, err)
 	}

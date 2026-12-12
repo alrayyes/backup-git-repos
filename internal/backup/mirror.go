@@ -87,6 +87,14 @@ func (m Mirror) update(ctx context.Context, git string, r Remote, dir string) er
 		return fmt.Errorf("mirror update %s: %w", r.CloneURL, err)
 	}
 
+	// The mirror remembers the address it was cloned from. The server's may
+	// have changed since, and a redirect from the old one isn't followed.
+	set := exec.CommandContext(ctx, git, "-C", dir, "remote", "set-url", "origin", r.CloneURL) //nolint:gosec // argv, not a shell
+	set.Env = env
+	if out, err := set.CombinedOutput(); err != nil {
+		return fmt.Errorf("mirror update %s: set address: %w: %s", r.CloneURL, err, out)
+	}
+
 	cmd := exec.CommandContext(ctx, git, "-C", dir, "remote", "update", "--prune") //nolint:gosec // argv, not a shell -- git and dir never pass through shell interpretation
 	cmd.Env = env
 	if out, err := cmd.CombinedOutput(); err != nil {
@@ -110,8 +118,9 @@ func (m Mirror) gitPath() (string, error) {
 
 // credentialEnv passes the Authorization header through the environment
 // rather than the command line or the remote URL, so it never gets
-// persisted to disk. The header is scoped to the remote's own scheme and
-// host, so it's never sent anywhere else even if git follows a redirect.
+// persisted to disk. Scoping the header to the remote's scheme and host
+// isn't enough on its own: after following a redirect git keeps sending it
+// to the new host, so redirects are refused.
 func credentialEnv(r Remote) ([]string, error) {
 	env := append(gitEnv(), "GIT_TERMINAL_PROMPT=0")
 	if r.AuthHeader == "" {
@@ -124,9 +133,11 @@ func credentialEnv(r Remote) ([]string, error) {
 	}
 
 	return append(env,
-		"GIT_CONFIG_COUNT=1",
+		"GIT_CONFIG_COUNT=2",
 		"GIT_CONFIG_KEY_0=http."+u.Scheme+"://"+u.Host+"/.extraHeader",
 		"GIT_CONFIG_VALUE_0=Authorization: "+r.AuthHeader,
+		"GIT_CONFIG_KEY_1=http.followRedirects",
+		"GIT_CONFIG_VALUE_1=false",
 	), nil
 }
 

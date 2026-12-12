@@ -149,11 +149,10 @@ func (c *Client) fetchReposPage(ctx context.Context, page int) ([]repo, string, 
 	if err != nil {
 		return nil, "", fmt.Errorf("list github repos: %w", err)
 	}
-	req.Header.Set("Authorization", "Bearer "+c.Token)
 	req.Header.Set("Accept", "application/vnd.github+json")
 	req.Header.Set("X-GitHub-Api-Version", apiVersion)
 
-	resp, err := c.httpClient().Do(req)
+	resp, err := httpauth.DoSameOrigin(c.httpClient(), req, c.BaseURL, "Authorization", "Bearer "+c.Token)
 	if err != nil {
 		return nil, "", fmt.Errorf("list github repos: %w", err)
 	}
@@ -217,11 +216,10 @@ func (c *Client) getJSON(ctx context.Context, u *url.URL, out any) error {
 	if err != nil {
 		return fmt.Errorf("build request for %s: %w", u, err)
 	}
-	req.Header.Set("Authorization", "Bearer "+c.Token)
 	req.Header.Set("Accept", "application/vnd.github+json")
 	req.Header.Set("X-GitHub-Api-Version", apiVersion)
 
-	resp, err := c.httpClient().Do(req)
+	resp, err := httpauth.DoSameOrigin(c.httpClient(), req, c.BaseURL, "Authorization", "Bearer "+c.Token)
 	if err != nil {
 		return fmt.Errorf("get %s: %w", u, err)
 	}

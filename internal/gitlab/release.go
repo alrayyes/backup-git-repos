@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"github.com/alrayyes/backup-git-repos/internal/backup"
+	"github.com/alrayyes/backup-git-repos/internal/httpauth"
 	"github.com/alrayyes/backup-git-repos/internal/httperr"
 	"github.com/alrayyes/backup-git-repos/internal/urlpath"
 )
@@ -126,9 +127,8 @@ func (e *ReleaseExporter) downloadAsset(ctx context.Context, projectPath, dir, t
 	if err != nil {
 		return 0, fmt.Errorf("download gitlab release asset %s for %s: %w", l.Name, projectPath, err)
 	}
-	req.Header.Set("PRIVATE-TOKEN", e.Client.Token)
 
-	resp, err := e.Client.httpClient().Do(req)
+	resp, err := httpauth.DoSameOrigin(e.Client.httpClient(), req, e.Client.BaseURL, "PRIVATE-TOKEN", e.Client.Token)
 	if err != nil {
 		return 0, fmt.Errorf("download gitlab release asset %s for %s: %w", l.Name, projectPath, err)
 	}
