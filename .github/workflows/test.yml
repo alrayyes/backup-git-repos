@@ -32,6 +32,9 @@ jobs:
       - name: Test update-vendor-hash
         run: scripts/update-vendor-hash.test.sh
 
+      - name: Test dependabot-rebase
+        run: scripts/dependabot-rebase.test.sh
+
       - name: Vet
         run: go vet ./...
 

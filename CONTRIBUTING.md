@@ -181,6 +181,10 @@ Dependabot Go bump `nix-vendorhash.yml` updates it for you.
 GitHub counts a skipped required check as a success. So when `changes` doesn't
 succeed, they run and fail.
 
+Dependabot pull requests merge themselves once the required checks pass. After
+each push to `main`, `dependabot-rebase.yml` asks Dependabot to rebase the ones
+that fell behind.
+
 The hooks and the GitHub Actions workflows run the same commands on purpose.
 The hook catches a problem early; CI is the gate you can't skip.
 
