@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.15.11](https://github.com/alrayyes/backup-git-repos/compare/v1.15.10...v1.15.11) (2026-12-12)
+
+
+### Bug Fixes
+
+* **deps:** bump alpine, compress and the Go toolchain ([#401](https://github.com/alrayyes/backup-git-repos/issues/401)) ([21ff621](https://github.com/alrayyes/backup-git-repos/commit/21ff6215c87f7e3dcb04e9a4abde51707f8a28fb))
+
 ## [1.15.10](https://github.com/alrayyes/backup-git-repos/compare/v1.15.9...v1.15.10) (2026-12-06)
 
 
