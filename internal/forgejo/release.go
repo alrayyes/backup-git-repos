@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/alrayyes/backup-git-repos/internal/backup"
+	"github.com/alrayyes/backup-git-repos/internal/httpauth"
 	"github.com/alrayyes/backup-git-repos/internal/httperr"
 	"github.com/alrayyes/backup-git-repos/internal/urlpath"
 )
@@ -114,9 +115,8 @@ func (e *ReleaseExporter) downloadAsset(ctx context.Context, repoPath, dir, tagN
 	if err != nil {
 		return 0, fmt.Errorf("download forgejo release asset %s for %s: %w", a.Name, repoPath, err)
 	}
-	req.Header.Set("Authorization", "token "+e.Client.Token)
 
-	resp, err := e.Client.httpClient().Do(req)
+	resp, err := httpauth.DoSameOrigin(e.Client.httpClient(), req, e.Client.BaseURL, "Authorization", "token "+e.Client.Token)
 	if err != nil {
 		return 0, fmt.Errorf("download forgejo release asset %s for %s: %w", a.Name, repoPath, err)
 	}

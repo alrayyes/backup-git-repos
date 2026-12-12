@@ -208,9 +208,8 @@ func (c *Client) fetchProjectsPage(ctx context.Context, page int, archived bool)
 	if err != nil {
 		return nil, "", fmt.Errorf("list gitlab projects: %w", err)
 	}
-	req.Header.Set("PRIVATE-TOKEN", c.Token)
 
-	resp, err := c.httpClient().Do(req)
+	resp, err := httpauth.DoSameOrigin(c.httpClient(), req, c.BaseURL, "PRIVATE-TOKEN", c.Token)
 	if err != nil {
 		return nil, "", fmt.Errorf("list gitlab projects: %w", err)
 	}
@@ -268,9 +267,8 @@ func (c *Client) getOptional(ctx context.Context, u *url.URL, resource, projectP
 	if err != nil {
 		return "", fmt.Errorf("build request for %s: %w", u, err)
 	}
-	req.Header.Set("PRIVATE-TOKEN", c.Token)
 
-	resp, err := c.httpClient().Do(req)
+	resp, err := httpauth.DoSameOrigin(c.httpClient(), req, c.BaseURL, "PRIVATE-TOKEN", c.Token)
 	if err != nil {
 		return "", fmt.Errorf("get %s: %w", u, err)
 	}

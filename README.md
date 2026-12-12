@@ -45,7 +45,9 @@ or write either out as a `.tar.gz` alongside the mirror.
   alongside its mirror (`--export-metadata issues,releases,pull-requests`)
   -- metadata a bare git mirror never captures on its own, since none of it
   lives in the git history. A forge's token is only sent to that forge's own
-  server: an asset hosted elsewhere is requested without it
+  server: an asset hosted elsewhere, or a redirect leading there, is requested
+  without it. `git` doesn't follow redirects at all while it carries a token, so
+  give the server's real address (`https`, not an `http` one that redirects)
 
 ## Requirements
 

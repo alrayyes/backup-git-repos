@@ -110,8 +110,9 @@ func (m Mirror) gitPath() (string, error) {
 
 // credentialEnv passes the Authorization header through the environment
 // rather than the command line or the remote URL, so it never gets
-// persisted to disk. The header is scoped to the remote's own scheme and
-// host, so it's never sent anywhere else even if git follows a redirect.
+// persisted to disk. Scoping the header to the remote's scheme and host
+// isn't enough on its own: after following a redirect git keeps sending it
+// to the new host, so redirects are refused.
 func credentialEnv(r Remote) ([]string, error) {
 	env := append(gitEnv(), "GIT_TERMINAL_PROMPT=0")
 	if r.AuthHeader == "" {
@@ -124,9 +125,11 @@ func credentialEnv(r Remote) ([]string, error) {
 	}
 
 	return append(env,
-		"GIT_CONFIG_COUNT=1",
+		"GIT_CONFIG_COUNT=2",
 		"GIT_CONFIG_KEY_0=http."+u.Scheme+"://"+u.Host+"/.extraHeader",
 		"GIT_CONFIG_VALUE_0=Authorization: "+r.AuthHeader,
+		"GIT_CONFIG_KEY_1=http.followRedirects",
+		"GIT_CONFIG_VALUE_1=false",
 	), nil
 }
 

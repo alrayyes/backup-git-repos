@@ -38,3 +38,27 @@ func TestReleaseExporterKeepsTokenFromOtherHosts(t *testing.T) {
 
 	assert.Equal(t, []string{""}, leaked)
 }
+
+func TestListReposKeepsTokenFromRedirects(t *testing.T) {
+	t.Parallel()
+
+	var leaked []string
+	other := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+		leaked = append(leaked, r.Header.Get("Authorization")+r.Header.Get("Private-Token"))
+	}))
+	t.Cleanup(other.Close)
+
+	own := httptest.NewServer(http.RedirectHandler(other.URL, http.StatusFound))
+	t.Cleanup(own.Close)
+
+	client, err := github.New(own.URL, "secret")
+	require.NoError(t, err)
+
+	// The empty answer may or may not parse; only what was sent matters.
+	_, _ = client.ListRepos(context.Background(), backup.StateAll)
+
+	require.NotEmpty(t, leaked)
+	for _, token := range leaked {
+		assert.Empty(t, token)
+	}
+}
