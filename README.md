@@ -47,7 +47,7 @@ or write either out as a `.tar.gz` alongside the mirror.
   lives in the git history. A forge's token is only sent to that forge's own
   server: an asset hosted elsewhere, or a redirect leading there, is requested
   without it. `git` doesn't follow redirects at all while it carries a token, so
-  give the server's real address (`https`, not an `http` one that redirects)
+  configure the address the server really answers on, not one that redirects there
 
 ## Requirements
 
