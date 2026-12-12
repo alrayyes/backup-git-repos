@@ -40,6 +40,10 @@ permissions:
   contents: write
   pull-requests: write
 
+# Git hooks are for people: nothing here should run lefthook.
+env:
+  LEFTHOOK: "0"
+
 jobs:
   auto-merge:
     # release-please labels its own pull request "autorelease: pending"
@@ -48,6 +52,7 @@ jobs:
     # identity runs googleapis/release-please-action, not a bot account.
     if: "contains(github.event.pull_request.labels.*.name, 'autorelease: pending')"
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
       - name: Enable auto-merge for the release pull request
         run: gh pr merge --auto --squash "$PR_URL"

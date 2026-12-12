@@ -16,6 +16,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+# Git hooks are for people: nothing here should run lefthook.
+env:
+  LEFTHOOK: "0"
+
 jobs:
   vale:
     name: Vale (style)
@@ -57,6 +61,7 @@ jobs:
       #
       # The file list is explicit rather than a glob: this is the prose we
       # write, and CHANGELOG.md is generated text that belongs to nobody's
-      # grammar checker. Add new pages here as they appear.
+      # grammar checker. A new page under docs/ is picked up by itself; a new
+      # one in the root has to be added here.
       - name: Run LTeX
-        run: ltex-cli-plus --client-configuration=.ltex.json README.md CONTRIBUTING.md
+        run: ltex-cli-plus --client-configuration=.ltex.json README.md CONTRIBUTING.md INSTALL.md SECURITY.md docs/*.md
