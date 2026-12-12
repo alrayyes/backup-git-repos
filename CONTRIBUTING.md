@@ -126,7 +126,9 @@ install` puts them in place and everyone gets the same version:
   `golangci-lint fmt` needs Docker, same as the integration suites below.
 - **commit-msg**: validates commit messages with
   [commitlint](https://commitlint.js.org/) against
-  [Conventional Commits](https://www.conventionalcommits.org/).
+  [Conventional Commits](https://www.conventionalcommits.org/). It also rejects
+  a `feat:`, `fix:` or `perf:` commit that touches no shipped code
+  (`.ci/check-release-type` lists the paths), since those types cut a release.
 - **pre-push**: runs `gitleaks` over the whole history, `golangci-lint run`,
   hadolint, `goreleaser check`, the Docker build, `go test -race ./...`,
   `go mod tidy -diff`, `go mod edit -fmt` (all through the pinned Docker images

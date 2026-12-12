@@ -88,6 +88,11 @@ commit-msg:
     - name: commitlint
       run: ./node_modules/.bin/commitlint --edit {1}
 
+    # feat:, fix: and perf: cut a release, so each has to touch logic code. CI
+    # runs the same script over every commit and over the pull request title.
+    - name: release-type
+      run: head -n1 {1} | .ci/check-release-type $(git diff --cached --name-only)
+
 # Every linter again, in check mode over the whole tree rather than the staged
 # set, plus the fast suite. The commit hook only ever saw the files you touched.
 #
@@ -109,6 +114,9 @@ pre-push:
 
     - name: golangci-lint
       run: bun run golangci-lint -- run
+
+    - name: check-release-type
+      run: .ci/test-check-release-type
 
     - name: go-test
       run: bun run go -- test -race ./...

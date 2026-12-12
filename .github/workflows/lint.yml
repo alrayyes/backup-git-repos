@@ -274,3 +274,17 @@ jobs:
 
       - name: Validate PR commits with commitlint
         run: bunx commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
+
+      # feat:, fix: and perf: are what cut a release, so each must touch logic
+      # code. Merge commits are skipped.
+      - name: Check release types
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          for sha in $(git rev-list --no-merges "$BASE..$HEAD"); do
+            # shellcheck disable=SC2046
+            git log -1 --format=%s "$sha" |
+              .ci/check-release-type $(git diff-tree --no-commit-id --name-only -r "$sha") ||
+              { echo "commit $sha"; exit 1; }
+          done
