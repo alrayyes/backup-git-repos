@@ -1,14 +1,16 @@
 # Dependabot has no built-in `automerge: true` the way Renovate does — see
 # releases.md's "Dependency bots" section. This is that mechanism for a
-# GitHub-primary repo: gate on the actor, wait for the same checks every
+# GitHub-primary repo: gate on the author, wait for the same checks every
 # other pull request waits for, then arm auto-merge the same way a human
 # would from the UI.
 #
 # pull_request, not pull_request_target: Dependabot's pull requests come
-# from a branch on this repo, never a fork, so there's no untrusted checkout
-# to guard against. GitHub grants the default GITHUB_TOKEN elevated
-# permissions for pull_request events actor'd by dependabot[bot]
-# specifically — pull_request_target would trade that away for nothing.
+# from a branch on this repo, never a fork.
+#
+# GH_TOKEN is RELEASE_TOKEN, set as a Dependabot secret, not GITHUB_TOKEN:
+# GitHub starts no workflows for a merge GITHUB_TOKEN causes, so a fix(deps)
+# bump would land on main and never be released. Same reason as
+# release-auto-merge.yml.
 name: dependabot-auto-merge
 
 on: pull_request
@@ -19,14 +21,28 @@ permissions:
 
 jobs:
   auto-merge:
-    if: github.actor == 'dependabot[bot]'
+    # The author and head repository, never github.actor: that's whoever caused
+    # the last event, so a fork's pull request can pass it.
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
     steps:
-      # ci.yml is the gate; this only arms the merge and lets GitHub wait
+      # The required checks are the gate; this only arms the merge and lets GitHub wait
       # for that gate itself, rather than polling it from inside the job.
       # Every update type, majors included: the required checks are the gate, and --auto holds the pull request until they pass.
+      #
+      # RELEASE_TOKEN may be refused on an Actions bump if it lacks Workflows:
+      # write. Arm with GITHUB_TOKEN then: those are ci: and release nothing.
       - name: Enable auto-merge
-        run: gh pr merge --auto --squash "$PR_URL"
+        run: |
+          gh pr merge --auto --squash "$PR_URL" && exit
+          # Any other bump has to fail here, or a dead RELEASE_TOKEN would
+          # quietly stop releases.
+          [[ "$HEAD_REF" == dependabot/github_actions/* ]]
+          GH_TOKEN="$FALLBACK_TOKEN" gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          FALLBACK_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -17,10 +17,9 @@
 # Dependabot resolved, so it no longer guards against a tampered module (go.sum
 # still does).
 #
-# Open question, watch the first real run: Dependabot stops rebasing a PR that
-# someone else committed to (`@dependabot recreate` restarts it, and drops this
-# commit), and the auto-merge armed by dependabot-auto-merge.yml should survive
-# the push. Fix this note once seen.
+# The commit says [dependabot skip], or Dependabot stops rebasing a PR someone
+# else committed to and it stays behind main for good. A rebase drops this
+# commit, and this workflow adds it again.
 #
 # That push also changes the event actor from dependabot[bot] to the token's
 # owner, which is what stops this workflow re-running on its own commit.
@@ -113,12 +112,18 @@ jobs:
         env:
           VENDORHASH_TOKEN: ${{ secrets.VENDORHASH_TOKEN }}
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add flake.nix
           git commit -m "fix(nix): update vendorHash" \
             -m "go.mod or go.sum changed, so the vendored module hash did." \
-            -m "Updated from the mismatch \`nix build\` reported. Refs #316"
-          git push "https://x-access-token:${VENDORHASH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
-            "HEAD:refs/heads/${HEAD_REF}"
+            -m "Updated from the mismatch \`nix build\` reported. Refs #316" \
+            -m "[dependabot skip]"
+          if ! git push "https://x-access-token:${VENDORHASH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            "HEAD:refs/heads/${HEAD_REF}"; then
+            gh pr comment "$PR" --body "I couldn't push the vendorHash fix. If the log says the token is invalid, the \`VENDORHASH_TOKEN\` Dependabot secret needs rotating."
+            exit 1
+          fi
