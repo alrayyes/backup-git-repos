@@ -20,7 +20,8 @@ once "go image" 'golang:[0-9]'
 once bun 'bun-version: '
 once govulncheck 'govulncheck@v.*\./\.\.\.'
 
-# Dependabot bumps the Go image and can't bump go.mod's directive with it.
+# The Go image and go.mod's directive are bumped by hand, so catch one without
+# the other.
 image=$(sed -n 's/^FROM golang:\([0-9.]*\).*/\1/p' docker/go/Dockerfile)
 mod=$(sed -n 's/^go \(.*\)/\1/p' go.mod)
 if [ "$image" != "$mod" ]; then
