@@ -31,7 +31,9 @@ jobs:
           go-version-file: go.mod
 
       - id: golangci-lint-version
-        run: echo "version=$(scripts/tool-version.sh golangci-lint)" >>"$GITHUB_OUTPUT"
+        run: |
+          version=$(scripts/tool-version.sh golangci-lint)
+          echo "version=${version}" >>"$GITHUB_OUTPUT"
 
       - name: Run golangci-lint
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
@@ -63,8 +65,8 @@ jobs:
           bun=true
           if [ "${EVENT}" = pull_request ]; then
             files=$(git diff --name-only "${BASE}...HEAD")
-            printf '%s\n' "${files}" | grep -Eq '(\.go$|^go\.(mod|sum)$|^\.github/workflows/lint\.yml$)' || go=false
-            printf '%s\n' "${files}" | grep -Eq '^(package\.json|bun\.lock|\.github/workflows/lint\.yml)$' || bun=false
+            printf '%s\n' "${files}" | grep -Eq '(\.go$|^go\.(mod|sum)$|^scripts/govulncheck\.sh$|^\.github/workflows/lint\.yml$)' || go=false
+            printf '%s\n' "${files}" | grep -Eq '^(package\.json|bun\.lock|\.bun-version|\.github/workflows/lint\.yml)$' || bun=false
           fi
           printf 'go=%s\nbun=%s\n' "${go}" "${bun}" >> "$GITHUB_OUTPUT"
 
@@ -127,7 +129,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - id: goreleaser-version
-        run: echo "version=$(scripts/tool-version.sh goreleaser)" >>"$GITHUB_OUTPUT"
+        run: |
+          version=$(scripts/tool-version.sh goreleaser)
+          echo "version=${version}" >>"$GITHUB_OUTPUT"
 
       - name: Run goreleaser check
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0

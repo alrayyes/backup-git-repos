@@ -47,4 +47,34 @@ check "test on a test file" pass "test: cover" internal/cli/root_test.go
 check "merge commit" pass "Merge pull request 'x' (#1) from y into main" README.md
 check "no paths" pass "fix: empty"
 
+# The commit-msg wrapper, in a throwaway repo. A hook's GIT_* would aim these
+# at the real one.
+unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+cd "$tmp"
+git init -q
+git config user.email test@example.com
+git config user.name test
+mkdir internal
+echo a >internal/a.go
+git add . && git commit -qm "fix: nil check"
+echo b >README.md
+git add .
+
+# staged <name> <pass|fail> <subject>
+staged() {
+	echo "$3" >msg
+	if "$here/check-release-type-staged" msg >/dev/null 2>&1; then got=pass; else got=fail; fi
+	if [ "$got" = "$2" ]; then
+		echo "ok   $1"
+	else
+		echo "FAIL $1: expected $2, got $got"
+		fail=1
+	fi
+}
+
+staged "amend adding a doc to a fix" pass "fix: nil check"
+staged "new fix with only a doc" fail "fix: something else"
+
 exit $fail

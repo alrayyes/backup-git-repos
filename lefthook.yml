@@ -91,7 +91,7 @@ commit-msg:
     # feat:, fix: and perf: cut a release, so each has to touch logic code. CI
     # runs the same script over every commit and over the pull request title.
     - name: release-type
-      run: head -n1 {1} | .ci/check-release-type $(git diff --cached --name-only)
+      run: .ci/check-release-type-staged {1}
 
 # Every linter again, in check mode over the whole tree rather than the staged
 # set, plus the fast suite. The commit hook only ever saw the files you touched.

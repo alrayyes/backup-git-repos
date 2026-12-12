@@ -96,6 +96,10 @@ updates:
   # The stub Dockerfiles that pin the hooks' and CI's tool images.
   - package-ecosystem: "docker"
     directories: ["/docker/*"]
+    # The Go image has to match go.mod, which this entry can't edit. Bump
+    # docker/go/Dockerfile and go.mod together, by hand.
+    ignore:
+      - dependency-name: "golang"
     schedule:
       interval: "weekly"
       day: "monday"

@@ -30,6 +30,10 @@ Running the tool needs Go and `git` on `PATH`. Working on it needs:
   pinned, and Dependabot bumps it there.
 - **[govulncheck](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck)**,
   to check dependencies for known vulnerabilities before pushing one.
+- **Tool versions** are each written once. Dependabot bumps the images under
+  `docker/`. Three are bumped by hand: `bun` in `.bun-version`, govulncheck in
+  `scripts/govulncheck.sh`, and the Go image in `docker/go/Dockerfile`, which
+  moves together with `go.mod`.
 
 ## Getting set up
 

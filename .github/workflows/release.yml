@@ -77,7 +77,9 @@ jobs:
           password: ${{ secrets.GITHUB_TOKEN }}
 
       - id: goreleaser-version
-        run: echo "version=$(scripts/tool-version.sh goreleaser)" >>"$GITHUB_OUTPUT"
+        run: |
+          version=$(scripts/tool-version.sh goreleaser)
+          echo "version=${version}" >>"$GITHUB_OUTPUT"
 
       - name: Run goreleaser
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0

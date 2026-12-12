@@ -13,6 +13,8 @@ on:
       - .goreleaser.yaml
       - go.mod
       - go.sum
+      - docker/goreleaser/Dockerfile
+      - scripts/tool-version.sh
       - scripts/check-archive.sh
       - .github/workflows/packaging.yml
   pull_request:
@@ -21,6 +23,8 @@ on:
       - .goreleaser.yaml
       - go.mod
       - go.sum
+      - docker/goreleaser/Dockerfile
+      - scripts/tool-version.sh
       - scripts/check-archive.sh
       - .github/workflows/packaging.yml
 
@@ -49,7 +53,9 @@ jobs:
           go-version-file: go.mod
 
       - id: goreleaser-version
-        run: echo "version=$(scripts/tool-version.sh goreleaser)" >>"$GITHUB_OUTPUT"
+        run: |
+          version=$(scripts/tool-version.sh goreleaser)
+          echo "version=${version}" >>"$GITHUB_OUTPUT"
 
       # release, not build: nfpm packaging is part of the release pipeline
       # stage, not the build one, so `goreleaser build` alone never
