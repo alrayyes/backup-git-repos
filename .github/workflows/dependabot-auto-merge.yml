@@ -36,9 +36,13 @@ jobs:
       # write. Arm with GITHUB_TOKEN then: those are ci: and release nothing.
       - name: Enable auto-merge
         run: |
-          gh pr merge --auto --squash "$PR_URL" ||
-            GH_TOKEN="$FALLBACK_TOKEN" gh pr merge --auto --squash "$PR_URL"
+          gh pr merge --auto --squash "$PR_URL" && exit
+          # Any other bump has to fail here, or a dead RELEASE_TOKEN would
+          # quietly stop releases.
+          [[ "$HEAD_REF" == dependabot/github_actions/* ]]
+          GH_TOKEN="$FALLBACK_TOKEN" gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           FALLBACK_TOKEN: ${{ secrets.GITHUB_TOKEN }}
