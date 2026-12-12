@@ -113,6 +113,8 @@ jobs:
         env:
           VENDORHASH_TOKEN: ${{ secrets.VENDORHASH_TOKEN }}
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -120,5 +122,8 @@ jobs:
           git commit -m "fix(nix): update vendorHash" \
             -m "go.mod or go.sum changed, so the vendored module hash did." \
             -m "Updated from the mismatch \`nix build\` reported. Refs #316"
-          git push "https://x-access-token:${VENDORHASH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
-            "HEAD:refs/heads/${HEAD_REF}"
+          if ! git push "https://x-access-token:${VENDORHASH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            "HEAD:refs/heads/${HEAD_REF}"; then
+            gh pr comment "$PR" --body "I couldn't push the vendorHash fix. If the log says the token is invalid, the \`VENDORHASH_TOKEN\` Dependabot secret needs rotating."
+            exit 1
+          fi
