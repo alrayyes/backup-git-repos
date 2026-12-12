@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.15.13](https://github.com/alrayyes/backup-git-repos/compare/v1.15.12...v1.15.13) (2026-12-12)
+
+
+### Bug Fixes
+
+* send the forge token only to the configured server ([#415](https://github.com/alrayyes/backup-git-repos/issues/415)) ([7de6eed](https://github.com/alrayyes/backup-git-repos/commit/7de6eedce6f71db375c84f199b9969eb8e7b40f2))
+
 ## [1.15.12](https://github.com/alrayyes/backup-git-repos/compare/v1.15.11...v1.15.12) (2026-12-12)
 
 
