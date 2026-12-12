@@ -1,6 +1,6 @@
 # Dependabot has no built-in `automerge: true` the way Renovate does — see
 # releases.md's "Dependency bots" section. This is that mechanism for a
-# GitHub-primary repo: gate on the actor, wait for the same checks every
+# GitHub-primary repo: gate on the author, wait for the same checks every
 # other pull request waits for, then arm auto-merge the same way a human
 # would from the UI.
 #
@@ -31,8 +31,14 @@ jobs:
       # The required checks are the gate; this only arms the merge and lets GitHub wait
       # for that gate itself, rather than polling it from inside the job.
       # Every update type, majors included: the required checks are the gate, and --auto holds the pull request until they pass.
+      #
+      # RELEASE_TOKEN may be refused on an Actions bump if it lacks Workflows:
+      # write. Arm with GITHUB_TOKEN then: those are ci: and release nothing.
       - name: Enable auto-merge
-        run: gh pr merge --auto --squash "$PR_URL"
+        run: |
+          gh pr merge --auto --squash "$PR_URL" ||
+            GH_TOKEN="$FALLBACK_TOKEN" gh pr merge --auto --squash "$PR_URL"
         env:
           PR_URL: ${{ github.event.pull_request.html_url }}
           GH_TOKEN: ${{ secrets.RELEASE_TOKEN }}
+          FALLBACK_TOKEN: ${{ secrets.GITHUB_TOKEN }}
