@@ -90,3 +90,22 @@ jobs:
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-checksums: dist/checksums.txt
+
+      # The image is pushed by digest, which goreleaser doesn't hand back, so
+      # read the multi-arch manifest's digest from the registry. Attest that
+      # rather than a tag: a tag can move.
+      - name: Read the image digest
+        id: image
+        env:
+          TAG: ${{ needs.release-please.outputs.tag_name }}
+        run: |
+          digest=$(docker buildx imagetools inspect "ghcr.io/alrayyes/backup-git-repos:${TAG#v}" \
+            --format '{{.Manifest.Digest}}')
+          echo "digest=${digest}" >>"$GITHUB_OUTPUT"
+
+      - name: Attest image provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ghcr.io/alrayyes/backup-git-repos
+          subject-digest: ${{ steps.image.outputs.digest }}
+          push-to-registry: true
