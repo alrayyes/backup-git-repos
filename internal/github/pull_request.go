@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/alrayyes/backup-git-repos/internal/backup"
+	"github.com/alrayyes/backup-git-repos/internal/urlpath"
 )
 
 // PullRequestExporter exports a repository's pull requests and their review
@@ -95,7 +96,7 @@ func (e *PullRequestExporter) Export(ctx context.Context, repo backup.Repo, dir 
 }
 
 func (e *PullRequestExporter) fetchPullsPage(ctx context.Context, repoPath string, page int) ([]ghPullRequest, error) {
-	u := e.Client.BaseURL.JoinPath("/repos/" + repoPath + "/pulls")
+	u := urlpath.Join(e.Client.BaseURL, "/repos/"+urlpath.Escape(repoPath)+"/pulls")
 	q := u.Query()
 	q.Set("state", "all")
 	q.Set("per_page", strconv.Itoa(pageSize))
@@ -119,7 +120,7 @@ func (e *PullRequestExporter) fetchReviewComments(ctx context.Context, repoPath 
 	var all []backup.ReviewComment
 
 	for page := 1; ; page++ {
-		u := e.Client.BaseURL.JoinPath("/repos/" + repoPath + "/pulls/" + strconv.Itoa(number) + "/comments")
+		u := urlpath.Join(e.Client.BaseURL, "/repos/"+urlpath.Escape(repoPath)+"/pulls/"+strconv.Itoa(number)+"/comments")
 		q := u.Query()
 		q.Set("page", strconv.Itoa(page))
 		q.Set("per_page", strconv.Itoa(pageSize))

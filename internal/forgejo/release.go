@@ -10,6 +10,7 @@ import (
 
 	"github.com/alrayyes/backup-git-repos/internal/backup"
 	"github.com/alrayyes/backup-git-repos/internal/httperr"
+	"github.com/alrayyes/backup-git-repos/internal/urlpath"
 )
 
 // ReleaseExporter exports a repository's releases, their notes, and their
@@ -155,7 +156,7 @@ func (e *ReleaseExporter) resolveAssetURL(raw string) (string, error) {
 }
 
 func (e *ReleaseExporter) fetchReleasesPage(ctx context.Context, repoPath string, page int) ([]forgeRelease, error) {
-	u := e.Client.BaseURL.JoinPath("/api/v1/repos/" + repoPath + "/releases")
+	u := urlpath.Join(e.Client.BaseURL, "/api/v1/repos/"+urlpath.Escape(repoPath)+"/releases")
 	q := u.Query()
 	q.Set("limit", strconv.Itoa(pageSize))
 	q.Set("page", strconv.Itoa(page))

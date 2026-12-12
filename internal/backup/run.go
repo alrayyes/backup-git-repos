@@ -203,20 +203,45 @@ func (r Runner) Run(ctx context.Context, opts Options) (Result, error) {
 // repository on the forge to tell a merely-excluded one apart from one
 // that's actually gone.
 func (r Runner) listRepos(ctx context.Context, state State) (repos, canonical []Repo, err error) {
-	repos, err = r.Lister.ListRepos(ctx, state)
+	repos, err = r.list(ctx, state)
 	if err != nil {
 		return nil, nil, fmt.Errorf("run: %w", err)
 	}
 
 	canonical = repos
 	if state != StateAll {
-		canonical, err = r.Lister.ListRepos(ctx, StateAll)
+		canonical, err = r.list(ctx, StateAll)
 		if err != nil {
 			return nil, nil, fmt.Errorf("run: %w", err)
 		}
 	}
 
 	return repos, canonical, nil
+}
+
+// ErrUnsafeRepoPath reports a repository path the forge returned that could
+// leave the directory or URL it is appended to.
+var ErrUnsafeRepoPath = errors.New("unsafe repository path")
+
+// list is the only way the runner asks a forge for repositories. Each path
+// becomes part of a clone URL and of a directory under the destination, and
+// git resolves dot segments in a URL even when they're percent-encoded, so
+// one bad path fails the listing. No forge allows such a name.
+func (r Runner) list(ctx context.Context, state State) ([]Repo, error) {
+	repos, err := r.Lister.ListRepos(ctx, state)
+	if err != nil {
+		return nil, fmt.Errorf("list repositories: %w", err)
+	}
+
+	for _, repo := range repos {
+		for segment := range strings.SplitSeq(repo.Path, "/") {
+			if segment == "" || segment == "." || segment == ".." || strings.Contains(segment, `\`) {
+				return nil, fmt.Errorf("%w: %q", ErrUnsafeRepoPath, repo.Path)
+			}
+		}
+	}
+
+	return repos, nil
 }
 
 // runCounters tallies what Run's concurrent workers did, and reports

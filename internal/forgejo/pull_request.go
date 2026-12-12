@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/alrayyes/backup-git-repos/internal/backup"
+	"github.com/alrayyes/backup-git-repos/internal/urlpath"
 )
 
 // PullRequestExporter exports a repository's pull requests and their review
@@ -111,7 +112,7 @@ func (e *PullRequestExporter) Export(ctx context.Context, repo backup.Repo, dir 
 }
 
 func (e *PullRequestExporter) fetchPullsPage(ctx context.Context, repoPath string, page int) ([]forgePullRequest, error) {
-	u := e.Client.BaseURL.JoinPath("/api/v1/repos/" + repoPath + "/pulls")
+	u := urlpath.Join(e.Client.BaseURL, "/api/v1/repos/"+urlpath.Escape(repoPath)+"/pulls")
 	q := u.Query()
 	q.Set("state", "all")
 	q.Set("limit", strconv.Itoa(pageSize))
@@ -159,7 +160,7 @@ func (e *PullRequestExporter) fetchReviewComments(ctx context.Context, repoPath 
 }
 
 func (e *PullRequestExporter) fetchReviewsPage(ctx context.Context, repoPath string, number, page int) ([]forgeReview, error) {
-	u := e.Client.BaseURL.JoinPath("/api/v1/repos/" + repoPath + "/pulls/" + strconv.Itoa(number) + "/reviews")
+	u := urlpath.Join(e.Client.BaseURL, "/api/v1/repos/"+urlpath.Escape(repoPath)+"/pulls/"+strconv.Itoa(number)+"/reviews")
 	q := u.Query()
 	q.Set("limit", strconv.Itoa(pageSize))
 	q.Set("page", strconv.Itoa(page))
@@ -176,9 +177,9 @@ func (e *PullRequestExporter) fetchReviewsPage(ctx context.Context, repoPath str
 func (e *PullRequestExporter) fetchOneReviewComments(
 	ctx context.Context, repoPath string, number int, reviewID int64,
 ) ([]backup.ReviewComment, error) {
-	u := e.Client.BaseURL.JoinPath(
-		"/api/v1/repos/" + repoPath + "/pulls/" + strconv.Itoa(number) +
-			"/reviews/" + strconv.FormatInt(reviewID, 10) + "/comments")
+	u := urlpath.Join(e.Client.BaseURL,
+		"/api/v1/repos/"+urlpath.Escape(repoPath)+"/pulls/"+strconv.Itoa(number)+
+			"/reviews/"+strconv.FormatInt(reviewID, 10)+"/comments")
 
 	var comments []forgeReviewComment
 	if err := e.Client.getJSON(ctx, u, &comments); err != nil {

@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/alrayyes/backup-git-repos/internal/backup"
+	"github.com/alrayyes/backup-git-repos/internal/urlpath"
 )
 
 // IssueExporter exports a project's issues and their comments from a
@@ -128,8 +129,8 @@ func (e *IssueExporter) fetchNotes(ctx context.Context, projectPath string, iid 
 }
 
 func (e *IssueExporter) notesURL(projectPath string, iid, page int) *url.URL {
-	u := e.Client.BaseURL.JoinPath(
-		"/api/v4/projects/" + url.PathEscape(projectPath) + "/issues/" + strconv.Itoa(iid) + "/notes")
+	u := urlpath.Join(e.Client.BaseURL,
+		"/api/v4/projects/"+urlpath.Segment(projectPath)+"/issues/"+strconv.Itoa(iid)+"/notes")
 	q := u.Query()
 	q.Set("per_page", strconv.Itoa(pageSize))
 	q.Set("page", strconv.Itoa(page))
