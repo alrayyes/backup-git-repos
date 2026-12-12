@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/alrayyes/backup-git-repos/internal/backup"
+	"github.com/alrayyes/backup-git-repos/internal/urlpath"
 )
 
 // PullRequestExporter exports a project's merge requests and their review
@@ -148,8 +149,8 @@ func (e *PullRequestExporter) fetchReviewComments(ctx context.Context, projectPa
 }
 
 func (e *PullRequestExporter) discussionsURL(projectPath string, iid, page int) *url.URL {
-	u := e.Client.BaseURL.JoinPath(
-		"/api/v4/projects/" + url.PathEscape(projectPath) + "/merge_requests/" + strconv.Itoa(iid) + "/discussions")
+	u := urlpath.Join(e.Client.BaseURL,
+		"/api/v4/projects/"+urlpath.Segment(projectPath)+"/merge_requests/"+strconv.Itoa(iid)+"/discussions")
 	q := u.Query()
 	q.Set("per_page", strconv.Itoa(pageSize))
 	q.Set("page", strconv.Itoa(page))

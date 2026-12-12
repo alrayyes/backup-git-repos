@@ -15,6 +15,7 @@ import (
 	"github.com/alrayyes/backup-git-repos/internal/backup"
 	"github.com/alrayyes/backup-git-repos/internal/httpauth"
 	"github.com/alrayyes/backup-git-repos/internal/httperr"
+	"github.com/alrayyes/backup-git-repos/internal/urlpath"
 	"golang.org/x/sync/errgroup"
 )
 
@@ -78,7 +79,7 @@ func New(base, token string) (*Client, error) {
 // git-http operations with a personal access token.
 func (c *Client) Remote(r backup.Repo) backup.Remote {
 	return backup.Remote{
-		CloneURL:   c.BaseURL.JoinPath(r.Path + ".git").String(),
+		CloneURL:   urlpath.Join(c.BaseURL, urlpath.Escape(r.Path+".git")).String(),
 		AuthHeader: "Basic " + httpauth.Basic("oauth2", c.Token),
 	}
 }
@@ -244,7 +245,7 @@ func (c *Client) projectsURL(page int, archived bool) *url.URL {
 // rather than its numeric ID, the same URL-encoded-path form GitLab's API
 // accepts anywhere a project ":id" is expected.
 func (c *Client) projectSubURL(projectPath, sub string, page int) *url.URL {
-	u := c.BaseURL.JoinPath("/api/v4/projects/" + url.PathEscape(projectPath) + "/" + sub)
+	u := urlpath.Join(c.BaseURL, "/api/v4/projects/"+urlpath.Segment(projectPath)+"/"+sub)
 	q := u.Query()
 	q.Set("per_page", strconv.Itoa(pageSize))
 	q.Set("page", strconv.Itoa(page))

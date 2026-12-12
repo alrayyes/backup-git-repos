@@ -14,6 +14,7 @@ import (
 	"github.com/alrayyes/backup-git-repos/internal/backup"
 	"github.com/alrayyes/backup-git-repos/internal/httpauth"
 	"github.com/alrayyes/backup-git-repos/internal/httperr"
+	"github.com/alrayyes/backup-git-repos/internal/urlpath"
 )
 
 const pageSize = 50
@@ -74,7 +75,7 @@ func (c *Client) logger() *slog.Logger {
 // LFS.
 func (c *Client) Remote(r backup.Repo) backup.Remote {
 	return backup.Remote{
-		CloneURL:   c.BaseURL.JoinPath(r.Path + ".git").String(),
+		CloneURL:   urlpath.Join(c.BaseURL, urlpath.Escape(r.Path+".git")).String(),
 		AuthHeader: "Basic " + httpauth.Basic("backup-git-repos", c.Token),
 	}
 }

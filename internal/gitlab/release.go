@@ -11,6 +11,7 @@ import (
 
 	"github.com/alrayyes/backup-git-repos/internal/backup"
 	"github.com/alrayyes/backup-git-repos/internal/httperr"
+	"github.com/alrayyes/backup-git-repos/internal/urlpath"
 )
 
 // uploadsPathPattern matches the trailing "/uploads/<secret>/<filename>" GitLab appends to a
@@ -191,7 +192,7 @@ func (e *ReleaseExporter) resolveAssetURL(projectPath string, l glAssetLink) (st
 	}
 
 	if uploadsPath := uploadsPathPattern.FindString(parsed.Path); uploadsPath != "" {
-		return e.Client.BaseURL.JoinPath("/api/v4/projects/" + url.PathEscape(projectPath) + uploadsPath).String(), nil
+		return urlpath.Join(e.Client.BaseURL, "/api/v4/projects/"+urlpath.Segment(projectPath)+urlpath.Escape(uploadsPath)).String(), nil
 	}
 
 	if l.DirectAssetURL == "" {

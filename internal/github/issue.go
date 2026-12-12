@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/alrayyes/backup-git-repos/internal/backup"
+	"github.com/alrayyes/backup-git-repos/internal/urlpath"
 )
 
 // IssueExporter exports a repository's issues and their comments from
@@ -106,7 +107,7 @@ func (e *IssueExporter) exportIssue(ctx context.Context, repo backup.Repo, dir s
 }
 
 func (e *IssueExporter) fetchIssuesPage(ctx context.Context, repoPath string, page int) ([]ghIssue, error) {
-	u := e.Client.BaseURL.JoinPath("/repos/" + repoPath + "/issues")
+	u := urlpath.Join(e.Client.BaseURL, "/repos/"+urlpath.Escape(repoPath)+"/issues")
 	q := u.Query()
 	q.Set("state", "all")
 	q.Set("per_page", strconv.Itoa(pageSize))
@@ -128,7 +129,7 @@ func (e *IssueExporter) fetchComments(ctx context.Context, repoPath string, numb
 	var all []ghComment
 
 	for page := 1; ; page++ {
-		u := e.Client.BaseURL.JoinPath("/repos/" + repoPath + "/issues/" + strconv.Itoa(number) + "/comments")
+		u := urlpath.Join(e.Client.BaseURL, "/repos/"+urlpath.Escape(repoPath)+"/issues/"+strconv.Itoa(number)+"/comments")
 		q := u.Query()
 		q.Set("page", strconv.Itoa(page))
 		q.Set("per_page", strconv.Itoa(pageSize))

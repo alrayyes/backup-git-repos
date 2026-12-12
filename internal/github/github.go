@@ -15,6 +15,7 @@ import (
 	"github.com/alrayyes/backup-git-repos/internal/backup"
 	"github.com/alrayyes/backup-git-repos/internal/httpauth"
 	"github.com/alrayyes/backup-git-repos/internal/httperr"
+	"github.com/alrayyes/backup-git-repos/internal/urlpath"
 )
 
 // ErrMissingRepoScope means a classic personal access token's granted
@@ -68,7 +69,7 @@ func New(base, token string) (*Client, error) {
 // `git clone https://<token>@github.com/owner/repo.git`.
 func (c *Client) Remote(r backup.Repo) backup.Remote {
 	return backup.Remote{
-		CloneURL:   cloneHost.JoinPath(r.Path + ".git").String(),
+		CloneURL:   urlpath.Join(cloneHost, urlpath.Escape(r.Path+".git")).String(),
 		AuthHeader: "Basic " + httpauth.Basic(c.Token, ""),
 	}
 }
