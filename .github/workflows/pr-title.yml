@@ -12,8 +12,10 @@ permissions:
 
 # github.ref on a pull_request_target event is the base branch, not the PR
 # head, so it can't tell two PRs' runs apart -- key on the PR number instead.
+# The head SHA is in the key too: an event still carrying the previous head can
+# arrive after the newest one, and would cancel the check the new head needs.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
   cancel-in-progress: true
 
 jobs:
