@@ -9,6 +9,13 @@ updates:
       prefix: "ci"
       prefix-development: "ci"
       include: "scope"
+    groups:
+      actions:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+      actions-major:
+        patterns: ["*"]
+        update-types: ["major"]
 
   # Go modules. The tool itself is Go, so this ships in the binary - fix: cuts a patch
   # release the same way any other fix does, security-relevant or not.
@@ -20,6 +27,13 @@ updates:
       prefix: "fix"
       prefix-development: "fix"
       include: "scope"
+    groups:
+      go:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+      go-major:
+        patterns: ["*"]
+        update-types: ["major"]
 
   # bun dependencies. Tooling only - package.json exists for commitlint/biome/etc,
   # nothing here ships in the built binary. "bun", not "npm": the npm-ecosystem
@@ -36,6 +50,13 @@ updates:
       prefix: "chore"
       prefix-development: "chore"
       include: "scope"
+    groups:
+      tooling:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+      tooling-major:
+        patterns: ["*"]
+        update-types: ["major"]
 
   # The Dockerfile's base image. Ships in the published container, same
   # reasoning as gomod above - a bump here is fix:, not chore:.
@@ -47,6 +68,13 @@ updates:
       prefix: "fix"
       prefix-development: "fix"
       include: "scope"
+    groups:
+      base-image:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+      base-image-major:
+        patterns: ["*"]
+        update-types: ["major"]
 
   # flake.lock inputs (nixpkgs, flake-utils). Alternate packaging only -
   # goreleaser still builds the real distributed artifact, so a bump here
@@ -59,6 +87,13 @@ updates:
       prefix: "chore"
       prefix-development: "chore"
       include: "scope"
+    groups:
+      flake:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+      flake-major:
+        patterns: ["*"]
+        update-types: ["major"]
 
   # The stub Dockerfile that pins Vale for scripts/vale.sh. ci: because it
   # changes the pipeline, not what ships.
