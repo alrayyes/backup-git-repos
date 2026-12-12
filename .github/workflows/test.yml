@@ -38,6 +38,7 @@ jobs:
 
       - name: Test dependabot-rebase
         run: scripts/dependabot-rebase.test.sh
+      - run: .ci/test-tool-pins
       - run: .ci/test-check-release-type
 
       - name: Vet

@@ -118,6 +118,9 @@ pre-push:
     - name: check-release-type
       run: .ci/test-check-release-type
 
+    - name: tool-pins
+      run: .ci/test-tool-pins
+
     - name: go-test
       run: bun run go -- test -race ./...
 

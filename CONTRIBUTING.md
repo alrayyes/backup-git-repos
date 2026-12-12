@@ -39,7 +39,6 @@ Running the tool needs Go and `git` on `PATH`. Working on it needs:
 # Docker image instead, never this one.
 go install golang.org/x/tools/cmd/goimports@latest
 go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
-go install golang.org/x/vuln/cmd/govulncheck@v1.8.0
 
 # Installs the Node-shaped tooling and the git hooks: lefthook is pinned in
 # package.json, and the `prepare` script runs it for you.

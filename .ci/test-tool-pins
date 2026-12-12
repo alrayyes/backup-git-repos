@@ -1,0 +1,32 @@
+#!/usr/bin/env sh
+set -eu
+
+# Each tool's version is written once. Run from anywhere in the repo.
+cd "$(dirname "$0")/.."
+fail=0
+
+# once <what> <pattern>: the pattern matches nowhere in the hooks or CI.
+once() {
+	if grep -rnE "$2" .github/workflows .github/actions scripts package.json lefthook.yml; then
+		echo "FAIL $1: written above; read it from its one pin instead"
+		fail=1
+	fi
+}
+
+once goreleaser 'goreleaser/goreleaser:v|^ *version: v2\.'
+once golangci-lint 'golangci/golangci-lint:v|^ *version: v2\.'
+once hadolint 'hadolint/hadolint:v'
+once "go image" 'golang:[0-9]'
+once bun 'bun-version: '
+once govulncheck 'govulncheck@v.*\./\.\.\.'
+
+# Dependabot bumps the Go image and can't bump go.mod's directive with it.
+image=$(sed -n 's/^FROM golang:\([0-9.]*\).*/\1/p' docker/go/Dockerfile)
+mod=$(sed -n 's/^go \(.*\)/\1/p' go.mod)
+if [ "$image" != "$mod" ]; then
+	echo "FAIL go: docker/go/Dockerfile has '$image', go.mod has '$mod'; change them together"
+	fail=1
+fi
+
+[ "$fail" = 0 ] && echo ok
+exit "$fail"

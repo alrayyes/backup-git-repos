@@ -93,9 +93,9 @@ updates:
       flake:
         patterns: ["*"]
 
-  # The stub Dockerfile that pins gitleaks for scripts/gitleaks.sh.
+  # The stub Dockerfiles that pin the hooks' and CI's tool images.
   - package-ecosystem: "docker"
-    directory: "/docker/gitleaks"
+    directories: ["/docker/*"]
     schedule:
       interval: "weekly"
       day: "monday"
@@ -105,10 +105,10 @@ updates:
       prefix: "ci"
       include: "scope"
     groups:
-      gitleaks:
+      tools:
         patterns: ["*"]
         update-types: ["minor", "patch"]
-      gitleaks-major:
+      tools-major:
         patterns: ["*"]
         update-types: ["major"]
 
