@@ -22,6 +22,7 @@ jobs:
   lint-pr-title:
     name: Semantic PR title
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       # commitlint checks individual commit messages inside a PR; it never
       # sees the PR title. On a squash merge, GitHub defaults the squash
