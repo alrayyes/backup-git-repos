@@ -18,6 +18,10 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}-${{ github.event.pull_request.head.sha }}
   cancel-in-progress: true
 
+# Git hooks are for people: nothing here should run lefthook.
+env:
+  LEFTHOOK: "0"
+
 jobs:
   lint-pr-title:
     name: Semantic PR title

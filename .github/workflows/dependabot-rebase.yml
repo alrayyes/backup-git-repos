@@ -17,6 +17,10 @@ concurrency:
   group: dependabot-rebase
   cancel-in-progress: true
 
+# Git hooks are for people: nothing here should run lefthook.
+env:
+  LEFTHOOK: "0"
+
 jobs:
   rebase:
     runs-on: ubuntu-24.04

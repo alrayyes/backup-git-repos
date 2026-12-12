@@ -25,6 +25,10 @@ concurrency:
   group: advisory-scan
   cancel-in-progress: false
 
+# Git hooks are for people: nothing here should run lefthook.
+env:
+  LEFTHOOK: "0"
+
 jobs:
   scan:
     runs-on: ubuntu-latest

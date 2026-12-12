@@ -19,6 +19,10 @@ permissions:
   contents: write
   pull-requests: write
 
+# Git hooks are for people: nothing here should run lefthook.
+env:
+  LEFTHOOK: "0"
+
 jobs:
   auto-merge:
     # The author and head repository, never github.actor: that's whoever caused

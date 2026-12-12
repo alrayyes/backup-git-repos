@@ -9,6 +9,10 @@ permissions:
   contents: write
   pull-requests: write
 
+# Git hooks are for people: nothing here should run lefthook.
+env:
+  LEFTHOOK: "0"
+
 jobs:
   release-please:
     name: release-please

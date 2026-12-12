@@ -40,6 +40,10 @@ concurrency:
   group: nix-vendorhash-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
+# Git hooks are for people: nothing here should run lefthook.
+env:
+  LEFTHOOK: "0"
+
 jobs:
   vendorhash:
     name: Update vendorHash

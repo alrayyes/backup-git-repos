@@ -5,6 +5,10 @@
 # about what was reviewed.
 
 # Sequential: several jobs write, and writers must not race each other.
+# Only what failed gets printed.
+output:
+  - failure
+
 pre-commit:
   jobs:
     # `golangci-lint fmt` is the fixer in v2 -- gofumpt and goimports stopped
