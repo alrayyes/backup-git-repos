@@ -1,5 +1,7 @@
 // Package urlpath escapes paths a forge's API reported before they reach
 // url.JoinPath, which expects escaped elements and resolves dot segments.
+// Encoding dots only protects requests Go sends itself: git and curl still
+// resolve them, so package backup rejects such repository paths outright.
 package urlpath
 
 import (

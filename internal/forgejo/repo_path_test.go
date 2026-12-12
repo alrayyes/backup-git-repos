@@ -4,6 +4,7 @@ import (
 	"context"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"github.com/alrayyes/backup-git-repos/internal/backup"
@@ -58,5 +59,42 @@ func TestIssueExporterEscapesRepositoryPath(t *testing.T) {
 	assert.Equal(t, []string{
 		"/forge/api/v1/repos/%2E%2E/%2E%2E/issues",
 		"/forge/api/v1/repos/%2E%2E/%2E%2E/issues/1/comments",
+	}, requested)
+}
+
+func TestExportersEscapeRepositoryPath(t *testing.T) {
+	t.Parallel()
+
+	var requested []string
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		requested = append(requested, r.URL.EscapedPath())
+		body := "[]"
+		for suffix, item := range map[string]string{"/issues": `[{"number":1}]`, "/pulls": `[{"number":1}]`, "/reviews": `[{"id":7}]`} {
+			if strings.HasSuffix(r.URL.Path, suffix) {
+				body = item
+			}
+		}
+		_, _ = w.Write([]byte(body))
+	}))
+	t.Cleanup(server.Close)
+
+	client, err := forgejo.New(server.URL, "token")
+	require.NoError(t, err)
+
+	for _, exp := range []backup.MetadataExporter{
+		forgejo.NewIssueExporter(client),
+		forgejo.NewPullRequestExporter(client),
+		forgejo.NewReleaseExporter(client),
+	} {
+		require.NoError(t, exp.Export(context.Background(), backup.Repo{Path: ".."}, t.TempDir()))
+	}
+
+	assert.Equal(t, []string{
+		"/api/v1/repos/%2E%2E/issues",
+		"/api/v1/repos/%2E%2E/issues/1/comments",
+		"/api/v1/repos/%2E%2E/pulls",
+		"/api/v1/repos/%2E%2E/pulls/1/reviews",
+		"/api/v1/repos/%2E%2E/pulls/1/reviews/7/comments",
+		"/api/v1/repos/%2E%2E/releases",
 	}, requested)
 }

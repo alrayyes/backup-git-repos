@@ -430,7 +430,7 @@ func runForge(
 	setLogger(runner.Remoter, log)
 
 	if listOnly {
-		repos, err := runner.Lister.ListRepos(cmd.Context(), state)
+		repos, err := runner.list(cmd.Context(), state)
 		if err != nil {
 			return fmt.Errorf("list %s: %w", fc.Name, err)
 		}
@@ -493,7 +493,7 @@ type dryRunConfig struct {
 // archives) --prune-removed would delete. The destination's own directory
 // tree is read, never written.
 func dryRunForge(cmd *cobra.Command, fc ForgeConfig, cfg dryRunConfig, runner Runner) error {
-	repos, err := runner.Lister.ListRepos(cmd.Context(), cfg.state)
+	repos, err := runner.list(cmd.Context(), cfg.state)
 	if err != nil {
 		return fmt.Errorf("list %s: %w", fc.Name, err)
 	}
@@ -540,7 +540,7 @@ func dryRunPrune(cmd *cobra.Command, fc ForgeConfig, cfg dryRunConfig, runner Ru
 	canonical := repos
 	if cfg.state != StateAll {
 		var err error
-		canonical, err = runner.Lister.ListRepos(cmd.Context(), StateAll)
+		canonical, err = runner.list(cmd.Context(), StateAll)
 		if err != nil {
 			return 0, fmt.Errorf("list %s: %w", fc.Name, err)
 		}
