@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.15.12](https://github.com/alrayyes/backup-git-repos/compare/v1.15.11...v1.15.12) (2026-12-12)
+
+
+### Bug Fixes
+
+* escape server-reported paths in forge URLs ([#412](https://github.com/alrayyes/backup-git-repos/issues/412)) ([2ddf614](https://github.com/alrayyes/backup-git-repos/commit/2ddf6141915f27995f9a551e6d62e00a367f0cc5))
+
 ## [1.15.11](https://github.com/alrayyes/backup-git-repos/compare/v1.15.10...v1.15.11) (2026-12-12)
 
 
