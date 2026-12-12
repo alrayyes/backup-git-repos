@@ -7,8 +7,9 @@
 # hash out of the mismatch, commit it to the PR branch. It's the one unattended
 # commit bot here besides the release job (#316).
 #
-# VENDORHASH_TOKEN is a Dependabot secret (Dependabot runs can't read Actions
-# secrets): a fine-grained PAT with Contents: write on this repo only. It has
+# RELEASE_TOKEN is read from the Dependabot secret store (Dependabot runs can't
+# read Actions secrets), the same copy dependabot-auto-merge.yml uses. A second
+# token just for this went stale unnoticed (#389). It has
 # to be a PAT, not GITHUB_TOKEN, because a push made with GITHUB_TOKEN doesn't
 # trigger workflows, so the fixed head would never get its checks.
 #
@@ -56,10 +57,10 @@ jobs:
       - name: Check for the token
         id: token
         env:
-          VENDORHASH_TOKEN: ${{ secrets.VENDORHASH_TOKEN }}
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
         run: |
-          if [ -z "$VENDORHASH_TOKEN" ]; then
-            echo "::warning::VENDORHASH_TOKEN is not set (or expired); not updating vendorHash"
+          if [ -z "$RELEASE_TOKEN" ]; then
+            echo "::warning::RELEASE_TOKEN is not set (or expired); not updating vendorHash"
             echo "have=false" >>"$GITHUB_OUTPUT"
           else
             echo "have=true" >>"$GITHUB_OUTPUT"
@@ -114,7 +115,7 @@ jobs:
       - name: Commit and push
         if: steps.fix.conclusion == 'success'
         env:
-          VENDORHASH_TOKEN: ${{ secrets.VENDORHASH_TOKEN }}
+          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
@@ -126,8 +127,8 @@ jobs:
             -m "go.mod or go.sum changed, so the vendored module hash did." \
             -m "Updated from the mismatch \`nix build\` reported. Refs #316" \
             -m "[dependabot skip]"
-          if ! git push "https://x-access-token:${VENDORHASH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+          if ! git push "https://x-access-token:${RELEASE_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
             "HEAD:refs/heads/${HEAD_REF}"; then
-            gh pr comment "$PR" --body "I couldn't push the vendorHash fix. If the log says the token is invalid, the \`VENDORHASH_TOKEN\` Dependabot secret needs rotating."
+            gh pr comment "$PR" --body "I couldn't push the vendorHash fix. If the log says the token is invalid, the \`RELEASE_TOKEN\` Dependabot secret needs rotating."
             exit 1
           fi
