@@ -87,6 +87,14 @@ func (m Mirror) update(ctx context.Context, git string, r Remote, dir string) er
 		return fmt.Errorf("mirror update %s: %w", r.CloneURL, err)
 	}
 
+	// The mirror remembers the address it was cloned from. The server's may
+	// have changed since, and a redirect from the old one isn't followed.
+	set := exec.CommandContext(ctx, git, "-C", dir, "remote", "set-url", "origin", r.CloneURL) //nolint:gosec // argv, not a shell
+	set.Env = env
+	if out, err := set.CombinedOutput(); err != nil {
+		return fmt.Errorf("mirror update %s: set address: %w: %s", r.CloneURL, err, out)
+	}
+
 	cmd := exec.CommandContext(ctx, git, "-C", dir, "remote", "update", "--prune") //nolint:gosec // argv, not a shell -- git and dir never pass through shell interpretation
 	cmd.Env = env
 	if out, err := cmd.CombinedOutput(); err != nil {
