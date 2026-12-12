@@ -10,7 +10,9 @@ FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e2
 ARG TARGETOS
 ARG TARGETARCH
 
-RUN apk add --no-cache git=2.56.1-r0 && \
+# A major-version constraint, not an exact pin: Alpine keeps only the newest
+# build of a package per release, so an exact one breaks on base bumps (#403).
+RUN apk add --no-cache 'git=~2' && \
     addgroup -g 1000 backup && \
     adduser -D -u 1000 -G backup backup
 
