@@ -13,6 +13,8 @@ on:
       - .goreleaser.yaml
       - go.mod
       - go.sum
+      - docker/goreleaser/Dockerfile
+      - scripts/tool-version.sh
       - scripts/check-archive.sh
       - .github/workflows/packaging.yml
   pull_request:
@@ -21,6 +23,8 @@ on:
       - .goreleaser.yaml
       - go.mod
       - go.sum
+      - docker/goreleaser/Dockerfile
+      - scripts/tool-version.sh
       - scripts/check-archive.sh
       - .github/workflows/packaging.yml
 
@@ -48,6 +52,11 @@ jobs:
         with:
           go-version-file: go.mod
 
+      - id: goreleaser-version
+        run: |
+          version=$(scripts/tool-version.sh goreleaser)
+          echo "version=${version}" >>"$GITHUB_OUTPUT"
+
       # release, not build: nfpm packaging is part of the release pipeline
       # stage, not the build one, so `goreleaser build` alone never
       # produces a .deb/.rpm. docker and aur are skipped because they need
@@ -56,7 +65,7 @@ jobs:
       - name: Build snapshot packages
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
-          version: v2.17.1
+          version: ${{ steps.goreleaser-version.outputs.version }}
           args: release --snapshot --clean --skip=docker,aur
 
       # The AUR package() script installs ./LICENSE and ./*.1.gz out of this

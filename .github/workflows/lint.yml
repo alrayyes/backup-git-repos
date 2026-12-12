@@ -30,10 +30,15 @@ jobs:
         with:
           go-version-file: go.mod
 
+      - id: golangci-lint-version
+        run: |
+          version=$(scripts/tool-version.sh golangci-lint)
+          echo "version=${version}" >>"$GITHUB_OUTPUT"
+
       - name: Run golangci-lint
         uses: golangci/golangci-lint-action@ba0d7d2ec06a0ea1cb5fa41b2e4a3ab91d21278a # v9.3.0
         with:
-          version: v2.12.2
+          version: ${{ steps.golangci-lint-version.outputs.version }}
 
   # Works out whether a pull request touched what an audit reads. A skipped job reports
   # success, so branch protection can still require it; a `paths:` filter on the workflow
@@ -60,8 +65,8 @@ jobs:
           bun=true
           if [ "${EVENT}" = pull_request ]; then
             files=$(git diff --name-only "${BASE}...HEAD")
-            printf '%s\n' "${files}" | grep -Eq '(\.go$|^go\.(mod|sum)$|^\.github/workflows/lint\.yml$)' || go=false
-            printf '%s\n' "${files}" | grep -Eq '^(package\.json|bun\.lock|\.github/workflows/lint\.yml)$' || bun=false
+            printf '%s\n' "${files}" | grep -Eq '(\.go$|^go\.(mod|sum)$|^scripts/govulncheck\.sh$|^\.github/workflows/lint\.yml$)' || go=false
+            printf '%s\n' "${files}" | grep -Eq '^(package\.json|bun\.lock|\.bun-version|\.github/workflows/lint\.yml)$' || bun=false
           fi
           printf 'go=%s\nbun=%s\n' "${go}" "${bun}" >> "$GITHUB_OUTPUT"
 
@@ -89,7 +94,7 @@ jobs:
       - uses: alrayyes/advisory-scan@c9f794de4354b870e159510f036779baf20f4a2f # v0.3.1
         with:
           mode: gate
-          command: go run golang.org/x/vuln/cmd/govulncheck@v1.8.0 ./...
+          command: '"$GITHUB_WORKSPACE/scripts/govulncheck.sh" ./...'
 
   bun-audit:
     name: bun audit
@@ -108,7 +113,7 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: "1.3.14"
+          bun-version-file: .bun-version
 
       # bun audit reads the lockfile, so neither side needs an install.
       - uses: alrayyes/advisory-scan@c9f794de4354b870e159510f036779baf20f4a2f # v0.3.1
@@ -123,10 +128,15 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - id: goreleaser-version
+        run: |
+          version=$(scripts/tool-version.sh goreleaser)
+          echo "version=${version}" >>"$GITHUB_OUTPUT"
+
       - name: Run goreleaser check
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
-          version: v2.17.1
+          version: ${{ steps.goreleaser-version.outputs.version }}
           args: check
 
   markdown:
@@ -139,7 +149,7 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: "1.3.14"
+          bun-version-file: .bun-version
 
       - name: Install dependencies
         uses: ./.github/actions/bun-install
@@ -162,7 +172,7 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: "1.3.14"
+          bun-version-file: .bun-version
 
       - name: Install dependencies
         uses: ./.github/actions/bun-install
@@ -180,7 +190,7 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: "1.3.14"
+          bun-version-file: .bun-version
 
       - name: Install dependencies
         uses: ./.github/actions/bun-install
@@ -198,7 +208,7 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: "1.3.14"
+          bun-version-file: .bun-version
 
       - name: Install dependencies
         uses: ./.github/actions/bun-install
@@ -230,12 +240,9 @@ jobs:
     name: Hadolint
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    container:
-      image: hadolint/hadolint:v2.15.1-alpine@sha256:a1d49ae1a4e83c1dbad26b8c1ad7588c8bd1e04f4866b34ad3cac50335198552
-      options: --entrypoint ""
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - run: hadolint Dockerfile
+      - run: scripts/hadolint.sh
 
   # hadolint above reads the Dockerfile as text and never builds it, so a
   # syntactically fine Dockerfile can still fail to build
@@ -267,10 +274,24 @@ jobs:
       - name: Setup Bun
         uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
-          bun-version: "1.3.14"
+          bun-version-file: .bun-version
 
       - name: Install dependencies
         uses: ./.github/actions/bun-install
 
       - name: Validate PR commits with commitlint
         run: bunx commitlint --from ${{ github.event.pull_request.base.sha }} --to ${{ github.event.pull_request.head.sha }} --verbose
+
+      # feat:, fix: and perf: are what cut a release, so each must touch logic
+      # code. Merge commits are skipped.
+      - name: Check release types
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          for sha in $(git rev-list --no-merges "$BASE..$HEAD"); do
+            # shellcheck disable=SC2046
+            git log -1 --format=%s "$sha" |
+              .ci/check-release-type $(git diff-tree --no-commit-id --name-only -r "$sha") ||
+              { echo "commit $sha"; exit 1; }
+          done

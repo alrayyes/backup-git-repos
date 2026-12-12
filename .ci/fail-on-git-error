@@ -1,0 +1,18 @@
+#!/usr/bin/env sh
+# Runs the secret scan and fails when it logged a git error. gitleaks exits 0
+# after one, having read part of the history or none of it.
+# Usage: fail-on-git-error <command> [args…]
+set -eu
+
+log=$(mktemp)
+trap 'rm -f "$log"' EXIT
+
+status=0
+"$@" >"$log" 2>&1 || status=$?
+cat "$log"
+
+if grep -qF '[git]' "$log"; then
+  echo "git failed during the scan, so the history wasn't all read" >&2
+  exit 1
+fi
+exit "$status"

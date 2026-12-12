@@ -14,5 +14,5 @@ docker run --rm --user "$(id -u):$(id -g)" \
   -e GOTOOLCHAIN=auto -e HOME=/tmp \
   -v "$(pwd):/src" -w /src \
   --entrypoint goreleaser \
-  goreleaser/goreleaser:v2.17.1@sha256:1098a0be4da1780f9616a85f4c5050447b53e3e74804d8017ec1e2bbb1fb697a \
+  "$(sed -n 's/^FROM //p' "$(dirname "$0")/../docker/goreleaser/Dockerfile")" \
   "$@"

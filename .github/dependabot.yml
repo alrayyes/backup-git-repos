@@ -93,6 +93,29 @@ updates:
       flake:
         patterns: ["*"]
 
+  # The stub Dockerfiles that pin the hooks' and CI's tool images.
+  - package-ecosystem: "docker"
+    directories: ["/docker/*"]
+    # The Go image has to match go.mod, which this entry can't edit. Bump
+    # docker/go/Dockerfile and go.mod together, by hand.
+    ignore:
+      - dependency-name: "golang"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "06:00"
+      timezone: "Europe/Amsterdam"
+    commit-message:
+      prefix: "ci"
+      include: "scope"
+    groups:
+      tools:
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+      tools-major:
+        patterns: ["*"]
+        update-types: ["major"]
+
   # The stub Dockerfile that pins Vale for scripts/vale.sh. ci: because it
   # changes the pipeline, not what ships.
   - package-ecosystem: "docker"

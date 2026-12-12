@@ -30,6 +30,10 @@ Running the tool needs Go and `git` on `PATH`. Working on it needs:
   pinned, and Dependabot bumps it there.
 - **[govulncheck](https://pkg.go.dev/golang.org/x/vuln/cmd/govulncheck)**,
   to check dependencies for known vulnerabilities before pushing one.
+- **Tool versions** are each written once. Dependabot bumps the images under
+  `docker/`. Three are bumped by hand: `bun` in `.bun-version`, govulncheck in
+  `scripts/govulncheck.sh`, and the Go image in `docker/go/Dockerfile`, which
+  moves together with `go.mod`.
 
 ## Getting set up
 
@@ -39,7 +43,6 @@ Running the tool needs Go and `git` on `PATH`. Working on it needs:
 # Docker image instead, never this one.
 go install golang.org/x/tools/cmd/goimports@latest
 go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest
-go install golang.org/x/vuln/cmd/govulncheck@v1.8.0
 
 # Installs the Node-shaped tooling and the git hooks: lefthook is pinned in
 # package.json, and the `prepare` script runs it for you.
@@ -116,23 +119,25 @@ This project uses [lefthook](https://github.com/evilmartians/lefthook) to
 manage git hooks, pinned in `package.json` like every other tool here, so `bun
 install` puts them in place and everyone gets the same version:
 
-- **pre-commit**: fixes staged files in place — `golangci-lint fmt` on Go,
-  `biome format --write` then `markdownlint-cli2 --fix` on Markdown, `biome
---write` on YAML, `biome check --write` on JSON, and Vale on Markdown
-  (check only). Every job gets only the staged files, so a half-finished file
-  elsewhere in the tree can't fail a commit. Nothing builds or fetches here:
-  hadolint, `goreleaser check` and the `docker-build` check run in
-  `pre-push` and CI. `golangci-lint fmt` needs Docker, same as the
-  integration suites below.
+- **pre-commit**: scans the index for secrets with `gitleaks`, then fixes staged
+  files in place — `golangci-lint fmt` on Go, `biome format --write` then
+  `markdownlint-cli2 --fix` on Markdown, `biome --write` on YAML,
+  `biome check --write` on JSON, and Vale on Markdown (check only). Every job
+  gets only the staged files, so a half-finished file elsewhere in the tree
+  can't fail a commit. Nothing builds or fetches here: hadolint,
+  `goreleaser check` and the `docker-build` check run in `pre-push` and CI.
+  `golangci-lint fmt` needs Docker, same as the integration suites below.
 - **commit-msg**: validates commit messages with
-  [commitlint](https://commitlint.js.org/) against [Conventional
-Commits](https://www.conventionalcommits.org/).
-- **pre-push**: runs `golangci-lint run`, hadolint, `goreleaser check`, the Docker
-  build, `go test -race ./...`,
-  `go mod tidy -diff`, `go mod edit -fmt` (all through the pinned Docker
-  images `scripts/docker-go.sh`/`scripts/docker-golangci-lint.sh` wrap),
-  then re-checks every preceding linter across the whole repository, so
-  nothing reaches the remote that CI would reject.
+  [commitlint](https://commitlint.js.org/) against
+  [Conventional Commits](https://www.conventionalcommits.org/). It also rejects
+  a `feat:`, `fix:` or `perf:` commit that touches no shipped code
+  (`.ci/check-release-type` lists the paths), since those types cut a release.
+- **pre-push**: runs `gitleaks` over the whole history, `golangci-lint run`,
+  hadolint, `goreleaser check`, the Docker build, `go test -race ./...`,
+  `go mod tidy -diff`, `go mod edit -fmt` (all through the pinned Docker images
+  `scripts/docker-go.sh`/`scripts/docker-golangci-lint.sh` wrap), then re-checks
+  every preceding linter across the whole repository, so nothing reaches the
+  remote that CI would reject.
 
 The container suites are the deliberate omission from `pre-push`. A Forgejo
 boot is more than a push should wait on, and CI runs it on every pull request

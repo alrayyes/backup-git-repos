@@ -78,10 +78,20 @@ pre-commit:
       run: ./node_modules/.bin/sort-package-json {staged_files}
       stage_fixed: true
 
+    # The index, not the history: a secret is cheapest to stop before it is a
+    # commit.
+    - name: gitleaks
+      run: ./scripts/gitleaks.sh git --staged --redact --no-banner
+
 commit-msg:
   jobs:
     - name: commitlint
       run: ./node_modules/.bin/commitlint --edit {1}
+
+    # feat:, fix: and perf: cut a release, so each has to touch logic code. CI
+    # runs the same script over every commit and over the pull request title.
+    - name: release-type
+      run: .ci/check-release-type-staged {1}
 
 # Every linter again, in check mode over the whole tree rather than the staged
 # set, plus the fast suite. The commit hook only ever saw the files you touched.
@@ -98,8 +108,18 @@ commit-msg:
 pre-push:
   parallel: true
   jobs:
+    # The whole history rather than the unpushed range: it takes seconds.
+    - name: gitleaks
+      run: ./scripts/gitleaks.sh git --redact --no-banner
+
     - name: golangci-lint
       run: bun run golangci-lint -- run
+
+    - name: check-release-type
+      run: .ci/test-check-release-type
+
+    - name: tool-pins
+      run: .ci/test-tool-pins
 
     - name: go-test
       run: bun run go -- test -race ./...

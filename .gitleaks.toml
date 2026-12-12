@@ -1,0 +1,4 @@
+# Extends the ruleset that ships with the pinned gitleaks, so new upstream rules
+# arrive with the version bump. Suppress here, with a reason, never inline.
+[extend]
+useDefault = true
