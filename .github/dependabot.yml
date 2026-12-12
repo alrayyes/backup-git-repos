@@ -88,12 +88,10 @@ updates:
       prefix-development: "chore"
       include: "scope"
     groups:
+      # No update-types: flake inputs are commit SHAs, so Dependabot can't tell
+      # a major from a minor and would group nothing.
       flake:
         patterns: ["*"]
-        update-types: ["minor", "patch"]
-      flake-major:
-        patterns: ["*"]
-        update-types: ["major"]
 
   # The stub Dockerfile that pins Vale for scripts/vale.sh. ci: because it
   # changes the pipeline, not what ships.
