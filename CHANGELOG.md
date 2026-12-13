@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.15.14](https://github.com/alrayyes/backup-git-repos/compare/v1.15.13...v1.15.14) (2026-12-13)
+
+
+### Bug Fixes
+
+* **deps:** bump the go group with 2 updates ([#418](https://github.com/alrayyes/backup-git-repos/issues/418)) ([69153a3](https://github.com/alrayyes/backup-git-repos/commit/69153a3e5e5e53ebd396111ba19542c5ce081563))
+
 ## [1.15.13](https://github.com/alrayyes/backup-git-repos/compare/v1.15.12...v1.15.13) (2026-12-12)
 
 
