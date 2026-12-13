@@ -7,11 +7,18 @@
 # hash out of the mismatch, commit it to the PR branch. It's the one unattended
 # commit bot here besides the release job (#316).
 #
-# RELEASE_TOKEN is read from the Dependabot secret store (Dependabot runs can't
-# read Actions secrets), the same copy dependabot-auto-merge.yml uses. A second
-# token just for this went stale unnoticed (#389). It has
-# to be a PAT, not GITHUB_TOKEN, because a push made with GITHUB_TOKEN doesn't
-# trigger workflows, so the fixed head would never get its checks.
+# pull_request_target, not pull_request: a Dependabot run of pull_request
+# reads the separate Dependabot secret store, and the second copy of the token
+# kept there went stale (#389). RELEASE_TOKEN has to be a PAT, not
+# GITHUB_TOKEN, because a push made with GITHUB_TOKEN doesn't trigger
+# workflows, so the fixed head would never get its checks.
+#
+# That trigger runs with this repo's secrets on a pull request, so:
+#   - only Dependabot's own branches on this repo get in, never a fork;
+#   - the build, which runs the pull request's code, is its own job on its own
+#     runner with no secret, and hands over nothing but a hash;
+#   - the push job runs the base branch's script, never the pull request's;
+#   - no checkout persists credentials.
 #
 # The fixed hash isn't rebuilt here: the push triggers `Nix flake check` in
 # nix.yml, which is the proof. Trade-off: the Nix pin now follows whatever
@@ -20,14 +27,12 @@
 #
 # The commit says [dependabot skip], or Dependabot stops rebasing a PR someone
 # else committed to and it stays behind main for good. A rebase drops this
-# commit, and this workflow adds it again.
-#
-# That push also changes the event actor from dependabot[bot] to the token's
-# owner, which is what stops this workflow re-running on its own commit.
+# commit, and this workflow adds it again. The push re-runs this workflow, which
+# then finds a correct hash and stops.
 name: Nix vendorHash
 
 on:
-  pull_request:
+  pull_request_target:
     branches: [main]
     paths:
       - go.mod
@@ -35,7 +40,6 @@ on:
 
 permissions:
   contents: read
-  pull-requests: write # only for the failure comments
 
 concurrency:
   group: nix-vendorhash-${{ github.event.pull_request.number }}
@@ -46,89 +50,110 @@ env:
   LEFTHOOK: "0"
 
 jobs:
-  vendorhash:
-    name: Update vendorHash
-    if: github.actor == 'dependabot[bot]'
+  build:
+    name: Build with the new modules
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    outputs:
+      state: ${{ steps.build.outputs.state }}
+      hash: ${{ steps.build.outputs.hash }}
     steps:
-      # A missing or expired token shouldn't turn every Go bump red. Say so and
-      # stop; the Nix flake check on the PR still reports the stale hash.
-      - name: Check for the token
-        id: token
-        env:
-          RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
-        run: |
-          if [ -z "$RELEASE_TOKEN" ]; then
-            echo "::warning::RELEASE_TOKEN is not set (or expired); not updating vendorHash"
-            echo "have=false" >>"$GITHUB_OUTPUT"
-          else
-            echo "have=true" >>"$GITHUB_OUTPUT"
-          fi
-
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: steps.token.outputs.have == 'true'
         with:
           # The exact head the event describes, so a Dependabot push in between
           # makes the final push fail as non-fast-forward instead of stacking.
           ref: ${{ github.event.pull_request.head.sha }}
-          # The token stays out of .git/config and the build; it's only handed
-          # to the push step.
           persist-credentials: false
 
       - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
-        if: steps.token.outputs.have == 'true'
+        with:
+          extra_nix_config: |
+            sandbox = true
+            sandbox-fallback = false
 
       - name: Build
         id: build
-        if: steps.token.outputs.have == 'true'
         run: |
           if nix build --print-build-logs >build.log 2>&1; then
             echo "vendorHash is already correct"
-            echo "needs_fix=false" >>"$GITHUB_OUTPUT"
+            echo "state=correct" >>"$GITHUB_OUTPUT"
           else
             tail -n 40 build.log
-            echo "needs_fix=true" >>"$GITHUB_OUTPUT"
+            echo "state=failed" >>"$GITHUB_OUTPUT"
+            got="$(sed -n 's/^[[:space:]]*got:[[:space:]]*\(sha256-[A-Za-z0-9+/]\{43\}=\)[[:space:]]*$/\1/p' build.log | head -n1)"
+            echo "hash=$got" >>"$GITHUB_OUTPUT"
           fi
 
+  push:
+    name: Update vendorHash
+    needs: build
+    if: needs.build.outputs.state == 'failed'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write # only for the failure comments
+    steps:
+      # Side by side, so nothing in the pull request's tree can sit where the
+      # trusted checkout goes.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          persist-credentials: false
+
       - name: Update vendorHash
-        id: fix
-        if: steps.build.outputs.needs_fix == 'true'
         env:
+          GOT: ${{ needs.build.outputs.hash }}
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
         run: |
           # One automatic fix per head. If the last commit is already ours and the
           # build still fails, the hash isn't the problem; don't loop on it.
-          if [ "$(git log -1 --format=%s)" = "fix(nix): update vendorHash" ]; then
-            gh pr comment "$PR" --body "The vendorHash commit is already on this branch and \`nix build\` still fails, so it isn't a stale hash. Needs a look."
+          if [ "$(git -C head log -1 --format=%s)" = "fix(nix): update vendorHash" ]; then
+            gh pr comment "$PR_URL" --body "The vendorHash commit is already on this branch and \`nix build\` still fails, so it isn't a stale hash. Needs a look."
             exit 1
           fi
-          rc=0
-          scripts/update-vendor-hash.sh build.log || rc=$?
-          if [ "$rc" = 3 ]; then
-            gh pr comment "$PR" --body "\`nix build\` failed but not with a vendorHash mismatch, so I left \`flake.nix\` alone. Needs a look."
+          printf 'got: %s\n' "$GOT" >mismatch.log
+          if ! trusted/scripts/update-vendor-hash.sh mismatch.log head/flake.nix; then
+            gh pr comment "$PR_URL" --body "\`nix build\` failed but not with a vendorHash mismatch, so I left \`flake.nix\` alone. Needs a look."
             exit 1
           fi
-          [ "$rc" = 0 ]
 
       - name: Commit and push
-        if: steps.fix.conclusion == 'success'
         env:
           RELEASE_TOKEN: ${{ secrets.RELEASE_TOKEN }}
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
           GH_TOKEN: ${{ github.token }}
-          PR: ${{ github.event.pull_request.number }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
         run: |
+          cd head
+          # No hooks: a commit made by automation must not run anything the
+          # checked-out tree could have planted.
+          git config core.hooksPath /dev/null
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add flake.nix
           git commit -m "fix(nix): update vendorHash" \
             -m "go.mod or go.sum changed, so the vendored module hash did." \
             -m "Updated from the mismatch \`nix build\` reported. Refs #316" \
-            -m "[dependabot skip]"
-          if ! git push "https://x-access-token:${RELEASE_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
-            "HEAD:refs/heads/${HEAD_REF}"; then
-            gh pr comment "$PR" --body "I couldn't push the vendorHash fix. If the log says the token is invalid, the \`RELEASE_TOKEN\` Dependabot secret needs rotating."
+            -m "[dependabot skip]" -- flake.nix
+          # A header through the environment, so neither the token nor its
+          # base64 form is in the URL or on a command line. Masked, since
+          # Actions only masks the raw secret.
+          auth="$(printf 'x-access-token:%s' "$RELEASE_TOKEN" | base64 -w0)"
+          echo "::add-mask::${auth}"
+          if ! GIT_CONFIG_COUNT=1 \
+            GIT_CONFIG_KEY_0="http.https://github.com/.extraheader" \
+            GIT_CONFIG_VALUE_0="Authorization: basic ${auth}" \
+            git push "https://github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${HEAD_REF}"; then
+            gh pr comment "$PR_URL" --body "I couldn't push the vendorHash fix. If the log says the token is invalid, the \`RELEASE_TOKEN\` Actions secret needs rotating."
             exit 1
           fi
