@@ -190,6 +190,10 @@ Dependabot pull requests merge themselves once the required checks pass. After
 each push to `main`, `dependabot-rebase.yml` asks Dependabot to rebase the ones
 that fell behind.
 
+Both Dependabot workflows use `pull_request_target`, so `RELEASE_TOKEN` lives
+only in the Actions secrets. GitHub only runs that trigger here because an
+Actions policy allows it. A change to either workflow takes effect on `main`.
+
 The hooks and the GitHub Actions workflows run the same commands on purpose.
 The hook catches a problem early; CI is the gate you can't skip.
 

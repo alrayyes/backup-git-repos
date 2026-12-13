@@ -4,16 +4,17 @@
 # other pull request waits for, then arm auto-merge the same way a human
 # would from the UI.
 #
-# pull_request, not pull_request_target: Dependabot's pull requests come
-# from a branch on this repo, never a fork.
+# pull_request_target, not pull_request, so the token comes from the Actions
+# secrets and needs no second copy in the Dependabot store. That's safe here
+# because nothing checks out or runs the pull request's code; keep it so.
 #
-# GH_TOKEN is RELEASE_TOKEN, set as a Dependabot secret, not GITHUB_TOKEN:
-# GitHub starts no workflows for a merge GITHUB_TOKEN causes, so a fix(deps)
-# bump would land on main and never be released. Same reason as
-# release-auto-merge.yml.
+# GH_TOKEN is RELEASE_TOKEN, not GITHUB_TOKEN: GitHub starts no workflows for a
+# merge GITHUB_TOKEN causes, so a fix(deps) bump would land on main and never be
+# released. Same reason as release-auto-merge.yml.
 name: dependabot-auto-merge
 
-on: pull_request
+on:
+  pull_request_target:
 
 permissions:
   contents: write
