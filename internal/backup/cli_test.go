@@ -519,6 +519,43 @@ func TestCLIRunDryRunPreviewsPruneWithFlag(t *testing.T) {
 	require.DirExists(t, staleDir)
 }
 
+func TestCLIRunDryRunSkipsAnUnsafePath(t *testing.T) {
+	cfgPath := writeConfig(t, "forges:\n  - name: home\n    kind: forgejo\n    url: https://git.example.org\n    token_env: TEST_DRYUNSAFE_TOKEN\n")
+	t.Setenv("TEST_DRYUNSAFE_TOKEN", "secret") // serial: t.Setenv panics under t.Parallel()
+
+	var out bytes.Buffer
+	root := backup.NewRootCommand("test", func(backup.ForgeConfig) (backup.Runner, error) {
+		return backup.Runner{Lister: pathLister{"../x", "team/safe"}, Mirrorer: neverSyncMirrorer{t: t}, Remoter: fakeRemoter{}}, nil
+	})
+	root.SetOut(&out)
+	root.SetArgs([]string{"run", "--config", cfgPath, "--dest", t.TempDir(), "--dry-run"})
+
+	require.NoError(t, root.Execute())
+
+	require.Contains(t, out.String(), "home/../x: skip (unsafe path)")
+	require.Contains(t, out.String(), "home/team/safe: clone")
+	require.Contains(t, out.String(), "would sync 1, skip 1")
+}
+
+func TestCLIRunDryRunPrunesNothingWhenAPathIsUnsafe(t *testing.T) {
+	cfgPath := writeConfig(t, "forges:\n  - name: home\n    kind: forgejo\n    url: https://git.example.org\n    token_env: TEST_DRYUNSAFEPRUNE_TOKEN\n")
+	t.Setenv("TEST_DRYUNSAFEPRUNE_TOKEN", "secret") // serial: t.Setenv panics under t.Parallel()
+	dest := t.TempDir()
+	require.NoError(t, os.MkdirAll(filepath.Join(dest, "home", "team", "x.git"), 0o755))
+
+	var out bytes.Buffer
+	root := backup.NewRootCommand("test", func(backup.ForgeConfig) (backup.Runner, error) {
+		return backup.Runner{Lister: pathLister{"team//x"}, Mirrorer: neverSyncMirrorer{t: t}, Remoter: fakeRemoter{}}, nil
+	})
+	root.SetOut(&out)
+	root.SetArgs([]string{"run", "--config", cfgPath, "--dest", dest, "--dry-run", "--prune-removed"})
+
+	require.NoError(t, root.Execute())
+
+	require.NotContains(t, out.String(), "home/team/x: prune")
+	require.Contains(t, out.String(), "prune 0 (dry run)")
+}
+
 func TestCLIRunDryRunOmitsPruneCountWithoutFlag(t *testing.T) {
 	cfgPath := writeConfig(t, "forges:\n  - name: home\n    kind: forgejo\n    url: https://git.example.org\n    token_env: TEST_DRYNOPRUNE_TOKEN\n")
 	t.Setenv("TEST_DRYNOPRUNE_TOKEN", "secret") // serial: t.Setenv panics under t.Parallel()

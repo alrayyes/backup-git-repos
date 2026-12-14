@@ -500,6 +500,13 @@ func dryRunForge(cmd *cobra.Command, fc ForgeConfig, cfg dryRunConfig, runner Ru
 
 	var synced, skipped, archived int
 	for _, r := range repos {
+		if checkRepoPath(r.Path) != nil {
+			cmd.Printf("%s/%s: skip (unsafe path)\n", fc.Name, r.Path)
+			skipped++
+
+			continue
+		}
+
 		if r.Empty {
 			cmd.Printf("%s/%s: skip (empty)\n", fc.Name, r.Path)
 			skipped++
@@ -544,6 +551,12 @@ func dryRunPrune(cmd *cobra.Command, fc ForgeConfig, cfg dryRunConfig, runner Ru
 		if err != nil {
 			return 0, fmt.Errorf("list %s: %w", fc.Name, err)
 		}
+	}
+
+	if !canPrune(canonical) {
+		cmd.Printf("%s: not pruning: the listing has an unsafe repository path\n", fc.Name)
+
+		return 0, nil
 	}
 
 	stale, err := staleMirrors(filepath.Join(cfg.dest, fc.Name), filepath.Join(cfg.archiveDir, fc.Name), canonical)
