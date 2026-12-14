@@ -553,6 +553,12 @@ func dryRunPrune(cmd *cobra.Command, fc ForgeConfig, cfg dryRunConfig, runner Ru
 		}
 	}
 
+	if !canPrune(canonical) {
+		cmd.Printf("%s: not pruning: the listing has an unsafe repository path\n", fc.Name)
+
+		return 0, nil
+	}
+
 	stale, err := staleMirrors(filepath.Join(cfg.dest, fc.Name), filepath.Join(cfg.archiveDir, fc.Name), canonical)
 	if err != nil {
 		return 0, fmt.Errorf("scan %s: %w", fc.Name, err)

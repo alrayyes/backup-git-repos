@@ -61,17 +61,59 @@ func TestRunFailsOnlyTheUnsafeRepository(t *testing.T) {
 	}
 }
 
-// A listed repository is still on the forge, however odd its path, so
-// --prune-removed must not treat its mirror as stale.
-func TestRunKeepsTheMirrorOfAnUnsafeRepository(t *testing.T) {
+// An unsafe path may be a mangled form of a repository that does exist, so
+// none of the listing can be trusted to say what has been removed.
+func TestRunPrunesNothingWhenAListedPathIsUnsafe(t *testing.T) {
+	t.Parallel()
+
+	for _, path := range []string{"", "/team/x", "team//x", "team/./x", `team\x`, "team/x/../x"} {
+		t.Run(path, func(t *testing.T) {
+			t.Parallel()
+
+			dest, archives := t.TempDir(), t.TempDir()
+			mirror := filepath.Join(dest, "team", "x.git")
+			archive := filepath.Join(archives, "team", "x.tar.gz")
+			require.NoError(t, os.MkdirAll(mirror, 0o755))
+			require.NoError(t, os.MkdirAll(filepath.Dir(archive), 0o755))
+			require.NoError(t, os.WriteFile(archive, nil, 0o600))
+			var logs bytes.Buffer
+			runner := backup.Runner{Lister: pathLister{path}, Mirrorer: fakeMirrorer{}, Remoter: fakeRemoter{}}
+
+			res, err := runner.Run(context.Background(), backup.Options{
+				Dest: dest, ArchiveDir: archives, State: backup.StateAll, PruneRemoved: true,
+				Log: slog.New(slog.NewTextHandler(&logs, nil)),
+			})
+
+			require.NoError(t, err)
+			assert.Zero(t, res.Pruned)
+			assert.DirExists(t, mirror)
+			assert.FileExists(t, archive)
+			assert.Contains(t, logs.String(), "not pruning")
+		})
+	}
+}
+
+// stateLister returns an unsafe path only in the full listing, which is the
+// one a run scoped to a state judges stale mirrors against.
+type stateLister struct{}
+
+func (stateLister) ListRepos(_ context.Context, state backup.State) ([]backup.Repo, error) {
+	if state == backup.StateAll {
+		return []backup.Repo{{Path: "team//x"}}, nil
+	}
+
+	return nil, nil
+}
+
+func TestRunPrunesNothingWhenOnlyTheFullListingIsUnsafe(t *testing.T) {
 	t.Parallel()
 
 	dest := t.TempDir()
-	mirror := filepath.Join(dest, "team", `a\b.git`)
+	mirror := filepath.Join(dest, "team", "x.git")
 	require.NoError(t, os.MkdirAll(mirror, 0o755))
-	runner := backup.Runner{Lister: pathLister{`team/a\b`}, Mirrorer: fakeMirrorer{}, Remoter: fakeRemoter{}}
+	runner := backup.Runner{Lister: stateLister{}, Mirrorer: fakeMirrorer{}, Remoter: fakeRemoter{}}
 
-	res, err := runner.Run(context.Background(), backup.Options{Dest: dest, State: backup.StateAll, PruneRemoved: true})
+	res, err := runner.Run(context.Background(), backup.Options{Dest: dest, State: backup.StateActive, PruneRemoved: true})
 
 	require.NoError(t, err)
 	assert.Zero(t, res.Pruned)

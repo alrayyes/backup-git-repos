@@ -56,7 +56,8 @@ unaffected by this.
   never touched. Staleness is always judged against every repository the
   forge reports, not just this run's own `--state` selection, so pairing
   this with `--state active` or `--state archived` never deletes a mirror
-  that's merely excluded by that filter
+  that's merely excluded by that filter. If any listed path is unsafe (a `.`,
+  `..` or empty segment, or a backslash), nothing is pruned for that forge
 
 `run` also prints a live `<forge>: done/total` progress line to stderr while
 it works, redrawn in place — only when stderr is a terminal, since a

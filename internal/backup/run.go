@@ -180,6 +180,11 @@ func (r Runner) Run(ctx context.Context, opts Options) (Result, error) {
 
 	_ = g.Wait()
 
+	if opts.PruneRemoved && !canPrune(canonical) {
+		log.Warn("not pruning: the listing has an unsafe repository path")
+		opts.PruneRemoved = false
+	}
+
 	pruned := prune(opts, stale, log)
 
 	return Result{
@@ -241,7 +246,7 @@ var ErrUnsafeRepoPath = errors.New("unsafe repository path")
 // checkRepoPath must pass before a path becomes part of a clone URL or of a
 // directory under the destination. git resolves dot segments in a URL even
 // when they're percent-encoded, and no forge allows such a name. A repository
-// that fails is still listed, so its mirror is never pruned as removed.
+// that fails stops pruning too: see canPrune.
 func checkRepoPath(path string) error {
 	for segment := range strings.SplitSeq(path, "/") {
 		if segment == "" || segment == "." || segment == ".." || strings.Contains(segment, `\`) {
@@ -250,6 +255,13 @@ func checkRepoPath(path string) error {
 	}
 
 	return nil
+}
+
+// canPrune is false when any listed path is unsafe. It may be a mangled form
+// of a repository that does exist ("team//x" for "team/x"), so the listing
+// can't be trusted to say which mirrors are stale.
+func canPrune(listed []Repo) bool {
+	return !slices.ContainsFunc(listed, func(r Repo) bool { return checkRepoPath(r.Path) != nil })
 }
 
 func (r Runner) list(ctx context.Context, state State) ([]Repo, error) {
