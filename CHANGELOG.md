@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.15.15](https://github.com/alrayyes/backup-git-repos/compare/v1.15.14...v1.15.15) (2026-12-14)
+
+
+### Bug Fixes
+
+* fail only the repository with an unsafe path ([#424](https://github.com/alrayyes/backup-git-repos/issues/424)) ([7347aff](https://github.com/alrayyes/backup-git-repos/commit/7347aff339ab320ee4f98e9579848832b8a0d22b))
+
 ## [1.15.14](https://github.com/alrayyes/backup-git-repos/compare/v1.15.13...v1.15.14) (2026-12-13)
 
 
