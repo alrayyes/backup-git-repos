@@ -500,6 +500,13 @@ func dryRunForge(cmd *cobra.Command, fc ForgeConfig, cfg dryRunConfig, runner Ru
 
 	var synced, skipped, archived int
 	for _, r := range repos {
+		if checkRepoPath(r.Path) != nil {
+			cmd.Printf("%s/%s: skip (unsafe path)\n", fc.Name, r.Path)
+			skipped++
+
+			continue
+		}
+
 		if r.Empty {
 			cmd.Printf("%s/%s: skip (empty)\n", fc.Name, r.Path)
 			skipped++

@@ -166,11 +166,7 @@ func (r Runner) Run(ctx context.Context, opts Options) (Result, error) {
 	g.SetLimit(concurrency)
 
 	for _, repo := range repos {
-		if repo.Empty {
-			log.Warn("skipping empty repository", "path", repo.Path)
-			counters.skipped.Add(1)
-			counters.reportDone()
-
+		if skipRepo(repo, log, counters) {
 			continue
 		}
 
@@ -194,6 +190,25 @@ func (r Runner) Run(ctx context.Context, opts Options) (Result, error) {
 		Pruned:           pruned,
 		MetadataExported: int(counters.metadataExported.Load()),
 	}, nil
+}
+
+// skipRepo settles the repositories that never get mirrored: one with an
+// unsafe path fails, and an empty one is skipped.
+func skipRepo(repo Repo, log *slog.Logger, c *runCounters) bool {
+	switch err := checkRepoPath(repo.Path); {
+	case err != nil:
+		log.Error("mirror failed", "path", repo.Path, "error", err)
+		c.failed.Add(1)
+	case repo.Empty:
+		log.Warn("skipping empty repository", "path", repo.Path)
+		c.skipped.Add(1)
+	default:
+		return false
+	}
+
+	c.reportDone()
+
+	return true
 }
 
 // listRepos returns opts.State's own filtered listing alongside a full
@@ -223,22 +238,24 @@ func (r Runner) listRepos(ctx context.Context, state State) (repos, canonical []
 // leave the directory or URL it is appended to.
 var ErrUnsafeRepoPath = errors.New("unsafe repository path")
 
-// list is the only way the runner asks a forge for repositories. Each path
-// becomes part of a clone URL and of a directory under the destination, and
-// git resolves dot segments in a URL even when they're percent-encoded, so
-// one bad path fails the listing. No forge allows such a name.
+// checkRepoPath must pass before a path becomes part of a clone URL or of a
+// directory under the destination. git resolves dot segments in a URL even
+// when they're percent-encoded, and no forge allows such a name. A repository
+// that fails is still listed, so its mirror is never pruned as removed.
+func checkRepoPath(path string) error {
+	for segment := range strings.SplitSeq(path, "/") {
+		if segment == "" || segment == "." || segment == ".." || strings.Contains(segment, `\`) {
+			return fmt.Errorf("%w: %q", ErrUnsafeRepoPath, path)
+		}
+	}
+
+	return nil
+}
+
 func (r Runner) list(ctx context.Context, state State) ([]Repo, error) {
 	repos, err := r.Lister.ListRepos(ctx, state)
 	if err != nil {
 		return nil, fmt.Errorf("list repositories: %w", err)
-	}
-
-	for _, repo := range repos {
-		for segment := range strings.SplitSeq(repo.Path, "/") {
-			if segment == "" || segment == "." || segment == ".." || strings.Contains(segment, `\`) {
-				return nil, fmt.Errorf("%w: %q", ErrUnsafeRepoPath, repo.Path)
-			}
-		}
 	}
 
 	return repos, nil
