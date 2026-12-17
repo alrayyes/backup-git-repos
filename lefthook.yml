@@ -121,6 +121,9 @@ pre-push:
     - name: tool-pins
       run: .ci/test-tool-pins
 
+    - name: coverage-report-test
+      run: scripts/coverage-report.test.sh && shellcheck scripts/coverage-report.test.sh
+
     - name: go-test
       run: bun run go -- test -race ./...
 

@@ -38,6 +38,9 @@ jobs:
 
       - name: Test dependabot-rebase
         run: scripts/dependabot-rebase.test.sh
+
+      - name: Test the coverage page setup
+        run: scripts/coverage-report.test.sh && shellcheck scripts/coverage-report.test.sh
       - run: .ci/test-tool-pins
       - run: .ci/test-check-release-type
 
@@ -78,6 +81,23 @@ jobs:
       - name: Assemble reports
         if: ${{ !cancelled() }}
         run: scripts/assemble-reports.sh site/reports
+
+      # The stock `go tool cover -html` page opens on one file with no total,
+      # a legend over its first line and no viewport tag. ReportGenerator
+      # builds a summary and a sortable table from the Cobertura file.
+      - name: Build the coverage page
+        if: ${{ !cancelled() }}
+        uses: danielpalme/ReportGenerator-GitHub-Action@fd404d06b34ea07a99ad9bf691bfc0b2cb9fcdb4 # 5.6.3
+        with:
+          reports: site/reports/coverage/coverage.xml
+          targetdir: site/reports/coverage
+          reporttypes: Html_Light
+
+      - name: Check the coverage page
+        if: ${{ !cancelled() }}
+        run: |
+          grep -q 'viewport' site/reports/coverage/index.html
+          grep -qi 'line coverage' site/reports/coverage/index.html
 
       - name: Upload reports
         if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
