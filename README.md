@@ -79,7 +79,8 @@ Every push to `main` publishes its test and coverage reports:
 
 - [Test results](https://apis.ryankes.eu/backup-git-repos/reports/tests/junit.xml)
   (JUnit XML)
-- [Coverage](https://apis.ryankes.eu/backup-git-repos/reports/coverage/) (HTML),
+- [Coverage](https://apis.ryankes.eu/backup-git-repos/reports/coverage/) (HTML, built
+  by `ReportGenerator`: a summary and a sortable table),
   with [`coverage.xml`](https://apis.ryankes.eu/backup-git-repos/reports/coverage/coverage.xml)
   (Cobertura) and
   [`coverage.out`](https://apis.ryankes.eu/backup-git-repos/reports/coverage/coverage.out)

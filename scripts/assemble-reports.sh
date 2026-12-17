@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Builds site/reports/ from the Go job's junit.xml and coverage.out: JUnit XML
-# for the tests, then Cobertura XML, the native profile and an HTML view for
-# coverage, plus an index listing them with the commit and date
+# for the tests, then Cobertura XML and the native profile for coverage (the
+# HTML page is the ReportGenerator step's in test.yml), plus an index listing
+# them with the commit and date
 # (rules/published-reports.md). CI runs it on pull requests too, so a broken
 # conversion fails before the merge; only the upload and deploy are
 # main-only.
@@ -18,7 +19,6 @@ cp junit.xml "$out/tests/junit.xml"
 
 cp coverage.out "$out/coverage/coverage.out"
 go tool gocover-cobertura <coverage.out >"$out/coverage/coverage.xml"
-go tool cover -html=coverage.out -o "$out/coverage/index.html"
 
 cat >"$out/index.html" <<HTML
 <!doctype html>
