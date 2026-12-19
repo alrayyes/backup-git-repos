@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.15.16](https://github.com/alrayyes/backup-git-repos/compare/v1.15.15...v1.15.16) (2026-12-19)
+
+
+### Bug Fixes
+
+* **deps:** bump github.com/boumenot/gocover-cobertura from 1.5.0 to 1.6.0 in the go group ([#432](https://github.com/alrayyes/backup-git-repos/issues/432)) ([8a7347d](https://github.com/alrayyes/backup-git-repos/commit/8a7347d6186e45d336f29268051d9492c9237006))
+
 ## [1.15.15](https://github.com/alrayyes/backup-git-repos/compare/v1.15.14...v1.15.15) (2026-12-14)
 
 
