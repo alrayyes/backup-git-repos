@@ -82,6 +82,7 @@ require (
 	golang.org/x/crypto v0.58.0 // indirect
 	golang.org/x/mod v0.44.0 // indirect
 	golang.org/x/sys v0.51.0 // indirect
+	golang.org/x/telemetry v0.0.0-20261209163622-71384a4e5764 // indirect
 	golang.org/x/text v0.43.0 // indirect
 	golang.org/x/tools v0.54.0 // indirect
 	gotest.tools/gotestsum v1.13.0 // indirect
@@ -89,5 +90,6 @@ require (
 
 tool (
 	github.com/boumenot/gocover-cobertura
+	golang.org/x/tools/cmd/deadcode
 	gotest.tools/gotestsum
 )
