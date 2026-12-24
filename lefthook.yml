@@ -108,6 +108,10 @@ commit-msg:
 pre-push:
   parallel: true
   jobs:
+    # The dead-code report's own cases. The report itself runs in CI only.
+    - name: deadcode-report-test
+      run: ./.ci/test-deadcode-report
+
     # The whole history rather than the unpushed range: it takes seconds.
     - name: gitleaks
       run: ./scripts/gitleaks.sh git --redact --no-banner

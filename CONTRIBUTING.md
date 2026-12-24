@@ -224,6 +224,24 @@ Project vocabulary lives in two places, one per tool:
 both. Vale's copy also pins the casing, since `Vale.Terms` is on: spell a
 product name any other way and it says so.
 
+## Dead code
+
+[`deadcode`](https://pkg.go.dev/golang.org/x/tools/cmd/deadcode) reports
+functions no `main` can reach, including exported ones. Tests don't count as
+callers. It's pinned as a tool in `go.mod` and is report-only: CI runs
+`.ci/deadcode-report`, which prints what's new and passes either way. It runs
+once for each of `linux` and `darwin`, and reports a function only if it's dead
+in all of them.
+
+```sh
+.ci/deadcode-report        # what's new, report-only
+.ci/test-deadcode-report   # the report's own cases
+```
+
+`.deadcode-allow` lists the findings to keep quiet about, one `<package>
+<function>` per line. Rewrite it with `.ci/deadcode-report --list`, redirected
+into the file.
+
 ## Commit messages
 
 Commits follow [Conventional Commits](https://www.conventionalcommits.org/),
