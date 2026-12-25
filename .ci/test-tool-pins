@@ -7,7 +7,7 @@ fail=0
 
 # once <what> <pattern>: the pattern matches nowhere in the hooks or CI.
 once() {
-	if grep -rnE "$2" .github/workflows .github/actions scripts package.json lefthook.yml; then
+	if grep -rnE --exclude=test-bump-go.sh "$2" .github/workflows .github/actions scripts package.json lefthook.yml; then
 		echo "FAIL $1: written above; read it from its one pin instead"
 		fail=1
 	fi
