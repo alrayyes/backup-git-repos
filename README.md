@@ -165,6 +165,12 @@ Resulting layout:
 - Exporting issues, releases and pull requests:
   [docs/metadata-export.md](docs/metadata-export.md)
 
+## Go patch releases
+
+A daily job opens a pull request when a Go patch release ships, moving
+`go.mod` and the Go image pins. A new minor is moved by hand. The job needs the
+`RELEASE_TOKEN` secret.
+
 ## License
 
 This project is licensed under the GNU General Public License v3.0 — see the
