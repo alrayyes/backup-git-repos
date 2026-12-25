@@ -20,6 +20,10 @@ updates:
   # Go modules. The tool itself is Go, so this ships in the binary - fix: cuts a patch
   # release the same way any other fix does, security-relevant or not.
   - package-ecosystem: "gomod"
+    # Version updates cover direct dependencies only by default, which
+    # leaves the transitive ones to age until an advisory names them.
+    allow:
+      - dependency-type: all
     directory: "/"
     schedule:
       interval: "weekly"
