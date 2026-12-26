@@ -2,7 +2,7 @@
 # context and runs `docker build` here -- there's no Go toolchain stage,
 # just a runtime image with git on PATH, since Mirror shells out to it the
 # same way it does outside a container.
-FROM alpine:3.25.0@sha256:69447917796609cfd4bc55d0e4989e311549510ca3c5ee4eb768e25dce5f78bc
+FROM alpine:3.25.1@sha256:deacde40308b959536d03736c06b3d40e090189155a25fe244ec5c606cf9dc2e
 
 # dockers_v2 stages each platform's binary at <goos>/<goarch>/<binary> in the
 # build context rather than flat at its root, and buildx populates these
