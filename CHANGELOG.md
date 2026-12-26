@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.15.17](https://github.com/alrayyes/backup-git-repos/compare/v1.15.16...v1.15.17) (2026-12-26)
+
+
+### Bug Fixes
+
+* **deps:** bump alpine from 3.25.0 to 3.25.1 in the base-image group ([#445](https://github.com/alrayyes/backup-git-repos/issues/445)) ([63f8138](https://github.com/alrayyes/backup-git-repos/commit/63f8138ca6ee16e16c23ad070bebd1cacf30955e))
+
 ## [1.15.16](https://github.com/alrayyes/backup-git-repos/compare/v1.15.15...v1.15.16) (2026-12-19)
 
 
