@@ -87,7 +87,7 @@ jobs:
       # builds a summary and a sortable table from the Cobertura file.
       - name: Build the coverage page
         if: ${{ !cancelled() }}
-        uses: danielpalme/ReportGenerator-GitHub-Action@fd404d06b34ea07a99ad9bf691bfc0b2cb9fcdb4 # 5.6.3
+        uses: danielpalme/ReportGenerator-GitHub-Action@9535cb1281eb2ecd399e00e357c7edeaab0403a7 # 5.6.4
         with:
           reports: site/reports/coverage/coverage.xml
           targetdir: site/reports/coverage
@@ -156,7 +156,7 @@ jobs:
           path: site/reports
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           # Named per attempt: a rerun keeps the earlier attempt's artifact, and
           # deploy-pages fails when two share a name.
