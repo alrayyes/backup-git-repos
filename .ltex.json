@@ -59,6 +59,11 @@
     ]
   },
   "ltex.disabledRules": {
-    "en-GB": ["PASSIVE_VOICE", "UPPERCASE_SENTENCE_START", "LICENCE_LICENSE_NOUN_SINGULAR"]
+    "en-GB": [
+      "PASSIVE_VOICE",
+      "UPPERCASE_SENTENCE_START",
+      "LICENCE_LICENSE_NOUN_SINGULAR",
+      "DATE_NEW_YEAR"
+    ]
   }
 }
