@@ -61,7 +61,7 @@ jobs:
       # retry with, so skip the step itself instead of failing the job on it.
       - name: Upload coverage to Codecov
         if: github.actor != 'dependabot[bot]'
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           files: coverage.out
           token: ${{ secrets.CODECOV_TOKEN }}
@@ -69,7 +69,7 @@ jobs:
 
       - name: Upload test results to Codecov
         if: ${{ !cancelled() && github.actor != 'dependabot[bot]' }}
-        uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5 # v7.1.1
+        uses: codecov/codecov-action@84b928902c8a96b3233d9019a0c1384c2a593d32 # v7.2.0
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           report_type: test_results
@@ -87,7 +87,7 @@ jobs:
       # builds a summary and a sortable table from the Cobertura file.
       - name: Build the coverage page
         if: ${{ !cancelled() }}
-        uses: danielpalme/ReportGenerator-GitHub-Action@9535cb1281eb2ecd399e00e357c7edeaab0403a7 # 5.6.4
+        uses: danielpalme/ReportGenerator-GitHub-Action@88efc4cb9f41da9b7607cac7859e842453cf97ff # 5.6.5
         with:
           reports: site/reports/coverage/coverage.xml
           targetdir: site/reports/coverage
